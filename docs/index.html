@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Masjid prayer alerts</title>
+<meta name="claude:search" content="A prayer time notifier that needs no app, account or location. A person adds their mosque's monthly PDF timetable, checks the times it read, and saves a calendar file with an alert for each prayer. Without a PDF it calculates times for a chosen city. Today's prayers show as wide bands in the colours of the sky.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#2a2660">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+@font-face{font-family:Readex;src:url(lib/readex.woff2) format("woff2");font-weight:160 700;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#12102e);--ink:light-dark(#1b1842,#f1effc);--soft:light-dark(#57537f,#b9b5dc);--line:light-dark(#d5d2e8,#3a3668);--field:light-dark(#fff,#1c1942);--act:light-dark(#2a2660,#ffd166);--on:light-dark(#fff,#1b1842);--warn:light-dark(#ffe1a8,#6b4a10)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 16px/1.55 Readex,system-ui,sans-serif;overflow-x:clip}
+header,main,footer{padding:24px max(5vw,16px)}header{background:#2a2660;color:#fff;padding-bottom:20px}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.08;margin:0 0 6px;font-weight:600}h2{font-size:25px;line-height:1.2;margin:0 0 6px;font-weight:600}
+p{margin:0 0 12px;max-width:66ch}header p{margin:0;color:#dcd9f5}
+#sky{display:flex;min-height:42vh}
+#sky div{flex:1;padding:18px clamp(12px,2vw,26px);display:flex;flex-direction:column;justify-content:flex-end;transition:flex .3s}
+#sky .next{flex:1.7}#sky b{font-weight:600;font-size:18px}#sky strong{font-size:clamp(25px,3.6vw,46px);line-height:1.1;font-weight:600;white-space:nowrap}#sky .next strong{font-size:clamp(32px,5vw,64px)}#sky span{font-size:14px;min-height:1.5em}
+.fajr{background:linear-gradient(#2a2660,#6d4f9c);color:#fff}.dhuhr{background:linear-gradient(#5db4ee,#a9dcf7);color:#0c2740}.asr{background:linear-gradient(#f7c65b,#f9dc93);color:#3b2500}.maghrib{background:linear-gradient(#b8323c,#e2683a);color:#fff}.maghrib{background:linear-gradient(#a32a3c,#c94a2c)}.isha{background:linear-gradient(#0d0c26,#1b1a48);color:#fff}
+main{display:grid;gap:44px;max-width:1240px;margin:auto}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px}
+label,legend{font-weight:500;display:block}fieldset{border:0;padding:0;margin:0}
+input,select,button{font:inherit;font-size:16px;color:var(--ink);min-height:44px}
+input[type=text],select{width:100%;background:var(--field);border:1px solid var(--soft);border-radius:8px;padding:8px 12px}
+button{cursor:pointer;border:1px solid var(--act);background:none;border-radius:8px;padding:8px 18px;font-weight:500;color:var(--act)}button.go{background:var(--act);color:var(--on);font-size:18px;padding:12px 26px}button:disabled{opacity:.5}
+:focus-visible{outline:3px solid #e2683a;outline-offset:2px}
+#drop{display:grid;place-items:center;text-align:center;border:2px dashed var(--soft);border-radius:12px;padding:26px 16px;min-height:150px;cursor:pointer;margin:0}#drop.over{background:var(--warn)}#drop small{font-weight:300;font-size:14px;color:var(--soft);display:block}
+#pdf{position:absolute;opacity:0;width:1px;height:1px;min-height:0}#pdf:focus-visible+#drop{outline:3px solid #e2683a}
+#hits{list-style:none;margin:4px 0 0;padding:0}#hits button{width:100%;text-align:start;border-color:var(--line);color:var(--ink);font-weight:300;margin-top:4px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.row label.tick{display:flex;gap:8px;align-items:center;min-height:44px;margin-inline-end:10px;font-weight:300}.tick input{width:22px;height:22px;min-height:0;accent-color:#c94a2c}
+.note{background:var(--warn);border-radius:8px;padding:10px 14px;max-width:none}.quiet{color:var(--soft);font-size:15px}
+.scroll{overflow-x:auto;max-height:65vh;overflow-y:auto;border-block:1px solid var(--line)}table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}th,td{padding:4px 8px;text-align:start;border-bottom:1px solid var(--line);white-space:nowrap}thead th{position:sticky;top:0;background:var(--bg);z-index:1;font-weight:500}
+td input[type=text]{width:78px;min-height:38px;padding:4px 8px;border-color:transparent;background:none}td input:hover,td input:focus{border-color:var(--soft)!important}td.auto input{color:var(--soft)}td.bad{background:var(--warn)}th select{width:auto;padding:4px 6px;min-height:38px;font-size:14px}tr.today td{font-weight:600}
+ol{padding-inline-start:22px;margin:8px 0;max-width:66ch}li{margin-bottom:6px}summary{cursor:pointer;font-weight:500;min-height:44px;padding-top:9px}
+footer{color:var(--soft);font-size:14px;border-top:1px solid var(--line)}a{color:inherit}
+@media(max-width:680px){#sky{flex-direction:column;min-height:0}#sky div{display:grid;grid-template-columns:1fr auto;align-items:center;padding:11px 16px}#sky span{grid-column:1/-1;min-height:0}#sky span:empty{display:none}#sky .next{padding-block:22px}#sky strong{font-size:25px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header><h1>Masjid prayer alerts</h1><p id="where">Loading today’s times…</p></header>
+<section id="sky" aria-label="Today’s prayers"></section>
+<main>
+<section><h2>Where your times come from</h2><p>Your mosque’s timetable is used on every day it covers. City times are used when you haven’t added one.</p>
+<div class="two">
+<div><input type="file" id="pdf" accept="application/pdf,.pdf"><label id="drop" for="pdf"><span>Add your mosque’s monthly PDF<small>It is read on your device and never uploaded.</small></span></label>
+<p id="pdfmsg" role="status" style="margin-top:10px"></p><button id="rm" hidden>Remove timetable</button></div>
+<div><label for="city">City, if you have no timetable</label><input type="text" id="city" autocomplete="off" placeholder="Type a city"><ul id="hits"></ul><p class="quiet" id="citymsg" style="margin-top:6px"></p>
+<div class="two" style="gap:12px"><div><label for="method">Calculation method</label><select id="method"></select></div><div><label for="madhab">Asr</label><select id="madhab"><option value="shafi">Standard (earlier)</option><option value="hanafi">Hanafi (later)</option></select></div></div></div>
+</div></section>
+<section id="review" hidden><h2>Check the times it read</h2><p id="revmsg"></p><p class="note" id="revwarn" hidden></p>
+<div class="scroll"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
+<p class="quiet" style="margin-top:8px">Tap a time to correct it. If a whole column is wrong, change its heading. Grey times were blank or ditto marks, so they repeat the day above.</p></section>
+<section><h2>When to alert you</h2>
+<div class="two"><fieldset><legend>Prayers</legend><div class="row" id="which"></div></fieldset>
+<div class="two" style="gap:12px"><div><label for="at">Alert for</label><select id="at"><option value="b">Start of the prayer</option><option value="j">Jama’ah (iqamah)</option><option value="both">Both</option></select></div>
+<div><label for="lead">How early</label><select id="lead"><option value="0">At the time</option><option value="5">5 minutes before</option><option value="10">10 minutes before</option><option value="15">15 minutes before</option><option value="20">20 minutes before</option><option value="30">30 minutes before</option></select></div></div></div>
+</section>
+<section id="alerts"><h2>Add the alerts to your calendar</h2>
+<p>This saves one file with every prayer and its alert. Your phone’s own calendar does the rest.</p>
+<div style="max-width:320px;margin-bottom:14px"><label for="span">How far ahead</label><select id="span"><option value="30">30 days</option><option value="90">3 months</option><option value="365">1 year</option></select></div>
+<p id="sum" class="quiet"></p><div class="row"><button class="go" id="ics">Save calendar file</button></div>
+<p class="note" id="msg" role="status" style="margin-top:14px" hidden></p>
+<div style="margin-top:18px">
+<details id="s-and"><summary>Android with Google Calendar</summary><p>The Google Calendar app can’t open calendar files, so you add it through the website.</p><p><b>First time only</b></p><ol><li>In Chrome, type calendar.google.com, then tap the ⋮ menu and turn on Desktop site.</li><li>In Settings, choose Add calendar, then Create new calendar. Name it “Prayer times”.</li><li>Open that calendar’s settings and, under Event notifications, add one for “<span class="lead"></span>”.</li></ol><p><b>Each time you have a new file</b></p><ol><li>Open <a href="https://calendar.google.com/calendar/r/settings/export">Google Calendar’s import page</a> in Chrome, with Desktop site on.</li><li>Pick prayer-times.ics from Downloads.</li><li>Under Add to calendar, choose Prayer times, then tap Import.</li></ol></details>
+<details id="s-sam"><summary>Samsung phone with Samsung Calendar</summary><ol><li>Open My Files, then Downloads, and tap prayer-times.ics.</li><li>If Samsung Calendar is offered, choose it and add the events. Check that all the days arrived.</li><li>If it isn’t offered, use the Google Calendar steps above.</li></ol></details>
+<details id="s-ios"><summary>iPhone</summary><ol><li>Open prayer-times.ics and choose Add All.</li><li>If you can, pick a separate calendar such as “Prayer times”, so it’s easy to hide or delete.</li></ol></details>
+<details id="s-pc"><summary>Computer</summary><p>For Google Calendar, follow the Android steps above without the Desktop site part. The alerts then appear on your phone.</p></details>
+</div><p class="quiet" style="margin-top:12px">Check that the first alert arrives before you rely on it. Don’t add the same days twice, or you may get two alerts.</p>
+</section></main>
+<footer><p>No account, no location access. City times are calculated and can differ from your mosque by several minutes, so go by your mosque where they disagree.</p><p>City list from <a href="https://www.geonames.org/">GeoNames</a> (CC BY 4.0). Calculations by <a href="https://github.com/batoulapps/adhan-js">Adhan</a>.</p></footer>
+<script src="lib/adhan.js"></script><script src="parse.js"></script><script src="pdf.js"></script><script src="app.js"></script>
+</body></html>
