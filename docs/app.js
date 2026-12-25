@@ -74,8 +74,8 @@ function drawReview() {
 async function readFile(file) {
   if (!file) return; say('Reading the timetable…', 'pdfmsg');
   try {
-    if (!window.pdfjsLib) await new Promise((ok, no) => document.body.append(el('script', { src: 'lib/pdf.min.js', onload: ok, onerror: no })));
-    pdfjsLib.GlobalWorkerOptions.workerSrc = 'lib/pdf.worker.min.js';
+    const pdfjsLib = await import(new URL('lib/pdfjs.js', document.baseURI).href);
+    pdfjsLib.GlobalWorkerOptions.workerSrc = new URL('lib/pdfjs.worker.js', document.baseURI).href;
     const pages = await readPdf(new Uint8Array(await file.arrayBuffer()), pdfjsLib), r = T.parse(pages, file.name);
     if (!r.rows.length) { say(pages.some(p => p.length > 20) ? 'I couldn’t find a day-by-day table of times in this PDF. Your previous times are unchanged.' : 'This PDF is a picture or scan, with no text to read, so it can’t be used yet. Ask your mosque for the original PDF, or use city times.', 'pdfmsg'); return; }
     S.rows = r.rows; S.file = file.name; S.info = { sure: r.sure, guessed: r.guessed, dayMismatch: r.dayMismatch }; changed(); $('review').scrollIntoView({ block: 'start' });
