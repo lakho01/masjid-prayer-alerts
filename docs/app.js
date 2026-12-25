@@ -38,14 +38,21 @@ function schedule(days, onlyMosque) {
   return out.sort((a, b) => a.ts - b.ts);
 }
 
+const wait = ms => { const m = Math.ceil(ms / 6e4); return `${m >= 60 ? Math.floor(m / 60) + ' h ' : ''}${m % 60} min`; };
+// Fajr lasts until sunrise: count down to it once Fajr has begun, then mark it passed.
+function sunrise(x, fajr, now) {
+  const t = x.t.sunrise; if (!t) return el('span');
+  const over = t <= now;
+  return el('span', { className: over ? 'over' : '', textContent: `Sunrise ${fmt(t, x.tz)}` + (over ? ', passed' : fajr <= now ? `, in ${wait(t - now)}` : '') });
+}
 function drawSky() {
   const today = new Date(), x = dayTimes(today), now = Date.now();
-  if (!x) { $('where').textContent = 'Add a timetable or choose a city to see today’s times.'; $('sky').replaceChildren(...FIVE.map(k => el('div', { className: k }, el('b', { textContent: NAME[k] }), el('strong', { textContent: '–' }), el('span')))); return; }
+  if (!x) { $('where').textContent = 'Add a timetable or choose a city to see today’s times.'; $('sky').replaceChildren(...FIVE.map(k => el('div', { className: k }, el('b', { textContent: NAME[k] }), el('strong', { textContent: '–' }), el('p')))); return; }
   $('where').textContent = `${today.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' })}. ` + (x.src === 'mosque' ? 'From your mosque’s timetable.' : `Calculated for ${label(S.city)}${S.guessed ? ', guessed from your time zone' : ''}.`);
   const time = k => x.t[k] || x.t[k + '_j'], next = FIVE.find(k => time(k) > now);
   $('sky').replaceChildren(...FIVE.map(k => {
-    const t = time(k), j = x.t[k + '_j'], mins = Math.ceil((t - now) / 6e4), left = k === next ? `Next, in ${mins >= 60 ? Math.floor(mins / 60) + ' h ' : ''}${mins % 60} min` : '';
-    return el('div', { className: k + (k === next ? ' next' : '') }, el('b', { textContent: NAME[k] }), el('strong', { textContent: t ? fmt(t, x.tz) : '–' }), el('span', { textContent: [j && x.t[k] ? 'Jama’ah ' + fmt(j, x.tz) : '', left].filter(Boolean).join('. ') }));
+    const t = time(k), j = x.t[k + '_j'], left = k === next ? `Next, in ${wait(t - now)}` : '';
+    return el('div', { className: k + (k === next ? ' next' : '') }, el('b', { textContent: NAME[k] }), el('strong', { textContent: t ? fmt(t, x.tz) : '–' }), el('p', {}, el('span', { textContent: [j && x.t[k] ? 'Jama’ah ' + fmt(j, x.tz) : '', left].filter(Boolean).join('. ') }), k === 'fajr' ? sunrise(x, time('fajr'), now) : ''));
   }));
 }
 

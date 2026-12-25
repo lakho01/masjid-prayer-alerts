@@ -16,7 +16,7 @@ h1{font-size:clamp(30px,5vw,46px);line-height:1.08;margin:0 0 6px;font-weight:60
 p{margin:0 0 12px;max-width:66ch}header p{margin:0;color:#dcd9f5}
 #sky{display:flex;min-height:42vh}
 #sky div{flex:1;padding:18px clamp(12px,2vw,26px);display:flex;flex-direction:column;justify-content:flex-end;transition:flex .3s}
-#sky .next{flex:1.7}#sky b{font-weight:600;font-size:18px}#sky strong{font-size:clamp(25px,3.6vw,46px);line-height:1.1;font-weight:600;white-space:nowrap}#sky .next strong{font-size:clamp(32px,5vw,64px)}#sky span{font-size:14px;min-height:1.5em}
+#sky .next{flex:1.7}#sky b{font-weight:600;font-size:18px}#sky strong{font-size:clamp(25px,3.6vw,46px);line-height:1.1;font-weight:600;white-space:nowrap}#sky .next strong{font-size:clamp(32px,5vw,64px)}#sky p{margin:0;font-size:14px;min-height:4.5em}#sky span{display:block}#sky .over{opacity:.8}
 .fajr{background:linear-gradient(#2a2660,#6d4f9c);color:#fff}.dhuhr{background:linear-gradient(#5db4ee,#a9dcf7);color:#0c2740}.asr{background:linear-gradient(#f7c65b,#f9dc93);color:#3b2500}.maghrib{background:linear-gradient(#b8323c,#e2683a);color:#fff}.maghrib{background:linear-gradient(#a32a3c,#c94a2c)}.isha{background:linear-gradient(#0d0c26,#1b1a48);color:#fff}
 main{display:grid;gap:44px;max-width:1240px;margin:auto}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px}
 label,legend{font-weight:500;display:block}fieldset{border:0;padding:0;margin:0}
@@ -33,7 +33,7 @@ button{cursor:pointer;border:1px solid var(--act);background:none;border-radius:
 td input[type=text]{width:78px;min-height:38px;padding:4px 8px;border-color:transparent;background:none}td input:hover,td input:focus{border-color:var(--soft)!important}td.auto input{color:var(--soft)}td.bad{background:var(--warn)}th select{width:auto;padding:4px 6px;min-height:38px;font-size:14px}tr.today td{font-weight:600}
 ol{padding-inline-start:22px;margin:8px 0;max-width:66ch}li{margin-bottom:6px}summary{cursor:pointer;font-weight:500;min-height:44px;padding-top:9px}
 footer{color:var(--soft);font-size:14px;border-top:1px solid var(--line)}a{color:inherit}
-@media(max-width:680px){#sky{flex-direction:column;min-height:0}#sky div{display:grid;grid-template-columns:1fr auto;align-items:center;padding:11px 16px}#sky span{grid-column:1/-1;min-height:0}#sky span:empty{display:none}#sky .next{padding-block:22px}#sky strong{font-size:25px}}
+@media(max-width:680px){#sky{flex-direction:column;min-height:0}#sky div{display:grid;grid-template-columns:1fr auto;align-items:center;padding:11px 16px}#sky p{grid-column:1/-1;min-height:0}#sky .next{padding-block:22px}#sky strong{font-size:25px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <header><h1>Masjid prayer alerts</h1><p id="where">Loading today’s times…</p></header>
