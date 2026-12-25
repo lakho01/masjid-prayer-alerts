@@ -5,6 +5,7 @@ const title = k => k.endsWith('_j') ? NAME[k.slice(0, -2)] + ' jama’ah' : NAME
 const METHODS = { MoonsightingCommittee: 'Moonsighting Committee', MuslimWorldLeague: 'Muslim World League', NorthAmerica: 'ISNA (North America)', Egyptian: 'Egyptian Authority', Karachi: 'Karachi', UmmAlQura: 'Umm al-Qura', Dubai: 'Dubai', Qatar: 'Qatar', Kuwait: 'Kuwait', Singapore: 'Singapore, Malaysia, Indonesia', Turkey: 'Turkey (Diyanet)', Tehran: 'Tehran' };
 const BY = { GB: 'MoonsightingCommittee', IE: 'MoonsightingCommittee', US: 'NorthAmerica', CA: 'NorthAmerica', SA: 'UmmAlQura', EG: 'Egyptian', PK: 'Karachi', IN: 'Karachi', BD: 'Karachi', AF: 'Karachi', AE: 'Dubai', QA: 'Qatar', KW: 'Kuwait', SG: 'Singapore', MY: 'Singapore', ID: 'Singapore', BN: 'Singapore', TR: 'Turkey', IR: 'Tehran' };
 const KEY = 'prayer-alerts-1', myTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+const VERSION = document.querySelector('meta[name=version]').content, Q = VERSION && '?v=' + VERSION;
 let S = { rows: [], file: '', info: null, city: null, guessed: false, method: 'MuslimWorldLeague', madhab: 'shafi', which: FIVE.slice(), at: 'b', lead: 0, span: 30 }, cities = [];
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY)) || {}); } catch {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
@@ -81,8 +82,8 @@ function drawReview() {
 async function readFile(file) {
   if (!file) return; say('Reading the timetable…', 'pdfmsg');
   try {
-    const pdfjsLib = await import(new URL('lib/pdfjs.js', document.baseURI).href);
-    pdfjsLib.GlobalWorkerOptions.workerSrc = new URL('lib/pdfjs.worker.js', document.baseURI).href;
+    const pdfjsLib = await import(new URL('lib/pdfjs.js' + Q, document.baseURI).href);
+    pdfjsLib.GlobalWorkerOptions.workerSrc = new URL('lib/pdfjs.worker.js' + Q, document.baseURI).href;
     const pages = await readPdf(new Uint8Array(await file.arrayBuffer()), pdfjsLib), r = T.parse(pages, file.name);
     if (!r.rows.length) { say(pages.some(p => p.length > 20) ? 'I couldn’t find a day-by-day table of times in this PDF. Your previous times are unchanged.' : 'This PDF is a picture or scan, with no text to read, so it can’t be used yet. Ask your mosque for the original PDF, or use city times.', 'pdfmsg'); return; }
     S.rows = r.rows; S.file = file.name; S.info = { sure: r.sure, guessed: r.guessed, dayMismatch: r.dayMismatch }; changed(); $('review').scrollIntoView({ block: 'start' });
@@ -132,6 +133,19 @@ $('drop').ondrop = e => { e.preventDefault(); $('drop').classList.remove('over')
 $('rm').onclick = () => { S.rows = []; S.file = ''; S.info = null; changed(); };
 $('city').oninput = search; $('city').onfocus = e => e.target.select(); $('ics').onclick = saveIcs;
 if (S.city) $('city').value = label(S.city);
-changed(); setInterval(drawSky, 3e4); addEventListener('visibilitychange', () => { if (!document.hidden) drawSky(); });
-fetch('cities.json').then(r => r.json()).then(c => { cities = c; if (!S.city && !S.rows.length) { const g = c.find(x => x[5] === myTz); if (g) setCity(g, true); } if (document.activeElement === $('city')) search(); }).catch(() => { $('citymsg').textContent = 'The city list didn’t load. Reload the page to try again.'; });
+changed(); setInterval(drawSky, 3e4); 
+// Load a newer version of the page if there is one: on opening, and on coming back to a tab left for a while.
+async function update() {
+  if (!VERSION || window.claude) return;
+  try {
+    const r = await fetch('./', { cache: 'no-store' }), v = r.ok && (/<meta name="version" content="(\w+)"/.exec(await r.text()) || [])[1];
+    if (!v || v === VERSION || sessionStorage.getItem('tried') === v) return;
+    sessionStorage.setItem('tried', v); await fetch('./', { cache: 'reload' }); location.reload();
+  } catch {}
+}
+let picking = false, left = Date.now();
+$('pdf').addEventListener('click', () => { picking = true; }); for (const t of ['change', 'cancel']) $('pdf').addEventListener(t, () => { picking = false; });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { left = Date.now(); return; } drawSky(); if (!picking && Date.now() - left > 5 * 6e4) update(); });
+update();
+fetch('cities.json' + Q).then(r => r.json()).then(c => { cities = c; if (!S.city && !S.rows.length) { const g = c.find(x => x[5] === myTz); if (g) setCity(g, true); } if (document.activeElement === $('city')) search(); }).catch(() => { $('citymsg').textContent = 'The city list didn’t load. Reload the page to try again.'; });
 }

@@ -1,1 +1,11 @@
-{"name":"masjid-prayer-alerts","private":true,"scripts":{"test":"node test/parse.test.js"},"devDependencies":{"pdfjs-dist":"5.5.207"}}
+{
+  "name": "masjid-prayer-alerts",
+  "private": true,
+  "scripts": {
+    "stamp": "node stamp.js",
+    "test": "node stamp.js --check && node test/parse.test.js"
+  },
+  "devDependencies": {
+    "pdfjs-dist": "5.5.207"
+  }
+}

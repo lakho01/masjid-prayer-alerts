@@ -4,6 +4,7 @@ A web page that turns a mosque's monthly PDF timetable into a calendar file with
 
 - `docs/` is the whole page. It is static, so any web host works, including GitHub Pages.
 - `npm install && npm test` checks the PDF reading against the made-up timetables in `test/pdf`.
+- After changing anything in `docs/`, run `npm run stamp`, so phones load the new version instead of a saved old one.
 - PDFs that are scans or photos can't be read yet.
 
 ## Third-party parts
