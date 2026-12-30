@@ -1,0 +1,19 @@
+  [33] provider ProviderId{user:0, app:10153, cmp:ComponentInfo{com.google.android.youtube/com.google.android.apps.youtube.app.widget.YtSearchWidgetProvider}}
+    min=(57345x12801)   minResize=(48641x12801) updatePeriodMillis=72000000 resizeMode=3 widgetCategory=1 autoAdvanceViewId=-1 initialLayout=#7f0e0070 initialKeyguardLayout=#0   zombie=false
+  [34] provider ProviderId{user:0, app:10216, cmp:ComponentInfo{io.github.lakho01.prayertimes/io.github.lakho01.prayertimes.PrayerWidget}}
+    min=(64001x28161)   minResize=(28161x25601) updatePeriodMillis=1800000 resizeMode=3 widgetCategory=1 autoAdvanceViewId=-1 initialLayout=#7f040000 initialKeyguardLayout=#0   zombie=false
+ 
+Widgets:
+  [0] id=2
+    host=HostId{user:0, app:10180, hostId:1024, pkg:com.google.android.apps.nexuslauncher}
+    provider=ProviderId{user:0, app:10216, cmp:ComponentInfo{io.github.lakho01.prayertimes/io.github.lakho01.prayertimes.PrayerWidget}}
+    host.callbacks=com.android.internal.appwidget.IAppWidgetHost$Stub$Proxy@c294a62
+    views=android.widget.RemoteViews@c0ab7f3
+    views_bitmap_memory=0
+ 
+Hosts:
+  [0] hostId=HostId{user:0, app:10180, hostId:1024, pkg:com.google.android.apps.nexuslauncher}
+    callbacks=com.android.internal.appwidget.IAppWidgetHost$Stub$Proxy@c294a62
+    widgets.size=1 zombie=false
+ 
+Grants:
