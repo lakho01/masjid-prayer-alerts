@@ -1,0 +1,18 @@
+  [11] provider ProviderId{user:0, app:10123, cmp:ComponentInfo{com.google.android.googlequicksearchbox/com.google.android.apps.gsa.staticplugins.smartspace.widget.SmartspaceWidgetProvider}}
+    min=(84737x12801)   minResize=(84737x12801) updatePeriodMillis=7200000 resizeMode=3 widgetCategory=1 autoAdvanceViewId=-1 initialLayout=#7f0e07ac initialKeyguardLayout=#0 zombie=false
+  [12] provider ProviderId{user:0, app:10167, cmp:ComponentInfo{io.github.lakho01.prayertimes/io.github.lakho01.prayertimes.PrayerWidget}}
+    min=(64001x28161)   minResize=(28161x25601) updatePeriodMillis=1800000 resizeMode=3 widgetCategory=1 autoAdvanceViewId=-1 initialLayout=#7f040000 initialKeyguardLayout=#0 zombie=false
+ 
+Widgets:
+  [0] id=2
+    host=HostId{user:0, app:10153, hostId:1024, pkg:com.google.android.apps.nexuslauncher}
+    provider=ProviderId{user:0, app:10167, cmp:ComponentInfo{io.github.lakho01.prayertimes/io.github.lakho01.prayertimes.PrayerWidget}}
+    host.callbacks=com.android.internal.appwidget.IAppWidgetHost$Stub$Proxy@9365a25
+    views=android.widget.RemoteViews@939d7fa
+ 
+Hosts:
+  [0] hostId=HostId{user:0, app:10153, hostId:1024, pkg:com.google.android.apps.nexuslauncher}
+    callbacks=com.android.internal.appwidget.IAppWidgetHost$Stub$Proxy@9365a25
+    widgets.size=1 zombie=false
+ 
+Grants:

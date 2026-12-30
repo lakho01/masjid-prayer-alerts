@@ -1,0 +1,80 @@
+12-30 14:40:34.145  5692  5692 I AndroidRuntime: Leaving lock profiling enabled
+12-30 14:40:34.277  5692  5692 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 14:40:35.372  5692  5692 D AndroidRuntime: Shutting down VM
+12-30 14:40:35.935  5720  5720 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-30 14:40:35.936  5720  5720 I AndroidRuntime: Using default boot image
+12-30 14:40:35.936  5720  5720 I AndroidRuntime: Leaving lock profiling enabled
+12-30 14:40:36.028  5720  5720 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-30 14:40:36.038  5720  5720 D AndroidRuntime: Shutting down VM
+12-30 14:40:36.105  3767  3767 I chromium: [INFO:CONSOLE(51)] "Uncaught TypeError: $(...).replaceChildren is not a function", source: https://prayer-times.invalid/app.js?v=52b5684292 (51)
+12-30 14:40:38.509  5734  5734 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-30 14:40:38.511  5734  5734 I AndroidRuntime: Using default boot image
+12-30 14:40:38.511  5734  5734 I AndroidRuntime: Leaving lock profiling enabled
+12-30 14:40:38.571  5734  5734 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 14:40:39.602  5734  5734 D AndroidRuntime: Shutting down VM
+12-30 14:40:40.073  5756  5756 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-30 14:40:40.075  5756  5756 I AndroidRuntime: Using default boot image
+12-30 14:40:40.075  5756  5756 I AndroidRuntime: Leaving lock profiling enabled
+12-30 14:40:40.124  5756  5756 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-30 14:40:40.127  5756  5756 D AndroidRuntime: Shutting down VM
+12-30 14:40:40.153   492  1536 I ActivityTaskManager: START u0 {act=android.content.pm.action.CONFIRM_PIN_APPWIDGET flg=0x10008000 cmp=com.google.android.apps.nexuslauncher/com.android.launcher3.dragndrop.AddItemActivity (has extras)} from uid 1000
+12-30 14:40:42.980  5783  5783 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-30 14:40:42.982  5783  5783 I AndroidRuntime: Using default boot image
+12-30 14:40:42.982  5783  5783 I AndroidRuntime: Leaving lock profiling enabled
+12-30 14:40:43.100  5783  5783 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 14:40:44.123  5783  5783 D AndroidRuntime: Shutting down VM
+12-30 14:40:44.596  5830  5830 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-30 14:40:44.597  5830  5830 I AndroidRuntime: Using default boot image
+12-30 14:40:44.597  5830  5830 I AndroidRuntime: Leaving lock profiling enabled
+12-30 14:40:44.646  5830  5830 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-30 14:40:44.650  5830  5830 D AndroidRuntime: Shutting down VM
+12-30 14:40:47.114   492  5851 I PackageDexOptimizer: Running dexopt (dexoptNeeded=1) on: /data/app/~~sakCH_I5u26ooFb-0-5G_g==/io.github.lakho01.prayertimes-KAhi7Hp70aJdY67FzczUmw==/base.apk pkg=io.github.lakho01.prayertimes isa=x86_64 dexoptFlags=boot_complete,public,enable_hidden_api_checks targetFilter=verify oatDir=null classLoaderContext=PCL[]{}
+12-30 14:40:47.118   422   567 V installd: DexInv: --- BEGIN '/data/app/~~sakCH_I5u26ooFb-0-5G_g==/io.github.lakho01.prayertimes-KAhi7Hp70aJdY67FzczUmw==/base.apk' ---
+12-30 14:40:47.285  5878  5878 I dex2oat32: /apex/com.android.art/bin/dex2oat32 --input-vdex-fd=-1 --output-vdex-fd=9 --updatable-bcp-packages-file=/system/etc/updatable-bcp-packages.txt --resolve-startup-const-strings=true --max-image-block-size=524288 --compiler-filter=verify --classpath-dir=/data/app/~~sakCH_I5u26ooFb-0-5G_g==/io.github.lakho01.prayertimes-KAhi7Hp70aJdY67FzczUmw== --class-loader-context=PCL[]{} --generate-mini-debug-info --compact-dex-level=none --compilation-reason=boot
+12-30 14:40:47.339   422   567 V installd: DexInv: --- END '/data/app/~~sakCH_I5u26ooFb-0-5G_g==/io.github.lakho01.prayertimes-KAhi7Hp70aJdY67FzczUmw==/base.apk' (success) ---
+12-30 14:40:47.527  5894  5894 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-30 14:40:47.528  5894  5894 I AndroidRuntime: Using default boot image
+12-30 14:40:47.528  5894  5894 I AndroidRuntime: Leaving lock profiling enabled
+12-30 14:40:47.589  5894  5894 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-30 14:40:47.593  5894  5894 D AndroidRuntime: Shutting down VM
+12-30 14:40:47.597   492  5851 I BackgroundDexOptService: Pinning optimized code {io.github.lakho01.prayertimes, android}
+12-30 14:40:47.598   492  5851 D IorapForwardingService: onPackagesUpdated: io.github.lakho01.prayertimes
+12-30 14:40:52.748  5926  5926 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-30 14:40:52.749  5926  5926 I AndroidRuntime: Using default boot image
+12-30 14:40:52.749  5926  5926 I AndroidRuntime: Leaving lock profiling enabled
+12-30 14:40:52.795  5926  5926 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-30 14:40:53.188  5926  5926 D AndroidRuntime: Shutting down VM
+12-30 14:40:56.697  6070  6070 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-30 14:40:56.699  6070  6070 I AndroidRuntime: Using default boot image
+12-30 14:40:56.699  6070  6070 I AndroidRuntime: Leaving lock profiling enabled
+12-30 14:40:56.746  6070  6070 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-30 14:40:58.175  6070  6070 D AndroidRuntime: Shutting down VM
+12-30 14:40:59.025  6111  6111 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-30 14:40:59.027  6111  6111 I AndroidRuntime: Using default boot image
+12-30 14:40:59.027  6111  6111 I AndroidRuntime: Leaving lock profiling enabled
+12-30 14:40:59.075  6111  6111 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-30 14:40:59.381  6111  6111 D AndroidRuntime: Shutting down VM
+12-30 14:41:00.063   492   633 I ActivityManager: Force stopping io.github.lakho01.prayertimes appid=10167 user=0: from pid 6126
+12-30 14:41:00.119   492   633 I ActivityManager: Killing 3767:io.github.lakho01.prayertimes/u0a167 (adj 700): stop io.github.lakho01.prayertimes due to from pid 6126
+12-30 14:41:00.125   492   633 W ActivityTaskManager: Force removing ActivityRecord{5841274 u0 io.github.lakho01.prayertimes/.MainActivity t9 f}}: app died, no saved state
+12-30 14:41:00.159  3803  3803 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-30 14:41:00.199   492   633 I ActivityManager: Killing 3803:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a167i0 (adj 0): isolated not needed
+12-30 14:41:00.463   492   633 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.lakho01.prayertimes/.Gallery} from uid 0
+12-30 14:41:00.496   492   534 I ActivityManager: Start proc 6136:io.github.lakho01.prayertimes/u0a167 for pre-top-activity {io.github.lakho01.prayertimes/io.github.lakho01.prayertimes.Gallery}
+12-30 14:41:01.533   492   532 D ArtManagerInternalImpl: /data/misc/iorapd/io.github.lakho01.prayertimes/1/io.github.lakho01.prayertimes.Gallery/compiled_traces/compiled_trace.pb doesn't exist
+12-30 14:41:01.534   492   532 I ActivityTaskManager: Displayed io.github.lakho01.prayertimes/.Gallery: +1s65ms
+12-30 14:41:06.811   492  1735 I ActivityManager: Force stopping io.github.lakho01.prayertimes appid=10167 user=0: from pid 6167
+12-30 14:41:06.811   492  1735 I ActivityManager: Killing 6136:io.github.lakho01.prayertimes/u0a167 (adj 0): stop io.github.lakho01.prayertimes due to from pid 6167
+12-30 14:41:06.812   492  1735 W ActivityTaskManager: Force removing ActivityRecord{dc537df u0 io.github.lakho01.prayertimes/.Gallery t11 f}}: app died, no saved state
+12-30 14:41:07.076   492  1735 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.lakho01.prayertimes/.Gallery (has extras)} from uid 0
+12-30 14:41:07.102   492   534 I ActivityManager: Start proc 6175:io.github.lakho01.prayertimes/u0a167 for pre-top-activity {io.github.lakho01.prayertimes/io.github.lakho01.prayertimes.Gallery}
+12-30 14:41:07.588   492   532 D ArtManagerInternalImpl: /data/misc/iorapd/io.github.lakho01.prayertimes/1/io.github.lakho01.prayertimes.Gallery/compiled_traces/compiled_trace.pb doesn't exist
+12-30 14:41:07.592   492   532 I ActivityTaskManager: Displayed io.github.lakho01.prayertimes/.Gallery: +508ms
+12-30 14:41:10.864  6207  6207 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-30 14:41:10.865  6207  6207 I AndroidRuntime: Using default boot image
+12-30 14:41:10.865  6207  6207 I AndroidRuntime: Leaving lock profiling enabled
+12-30 14:41:10.913  6207  6207 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-30 14:41:10.916  6207  6207 D AndroidRuntime: Shutting down VM
+12-30 14:41:12.080   423  6171 I iorapd  : Perfetto TraceBuffer saved to file: /data/misc/iorapd/io.github.lakho01.prayertimes/1/io.github.lakho01.prayertimes.Gallery/raw_traces/1798623672080479267.perfetto_trace.pb
+12-30 16:16:55.340  6340  6340 I AlarmClock: DigitalAppWidgetProvider processing Intent { act=android.intent.action.TIME_SET flg=0x25200010 cmp=com.google.android.deskclock/com.android.alarmclock.DigitalAppWidgetProvider }
+12-30 22:00:00.120  6340  6340 I AlarmClock: DigitalAppWidgetProvider processing Intent { act=android.intent.action.TIME_SET flg=0x25200010 cmp=com.google.android.deskclock/com.android.alarmclock.DigitalAppWidgetProvider }
