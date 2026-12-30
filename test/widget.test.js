@@ -11,7 +11,7 @@ class Stack {
   addStack() { const k = new Stack(false); this.kids.push(k); return k; }
   layoutVertically() { this.v = true; } centerAlignContent() {} setPadding() {}
   html() { const z = this.size && this.size.w ? `width:${this.size.w}px;flex:none;` : ''; return `<div style="display:flex;flex-direction:${this.v ? 'column' : 'row'};${z}${this.v ? '' : 'align-items:center;'}${this.root ? 'height:100%' : ''}">` + this.kids.map(k => k instanceof Stack ? k.html() : k.tag === 's' ? `<i style="${k.n == null ? 'flex:1' : `flex:none;${this.v ? 'height' : 'width'}:${k.n}px`}"></i>` : `<span style="white-space:nowrap;color:${css(k.textColor)};font:${k.font.b ? 700 : 400} ${k.font.z}px/1.2 system-ui">${k.s}</span>`).join('') + '</div>'; }
-  texts() { return this.kids.flatMap(k => k instanceof Stack ? k.texts() : k.tag === 't' ? [k.s] : []); }
+  texts(color) { return this.kids.flatMap(k => k instanceof Stack ? k.texts(color) : k.tag === 't' && (!color || k.textColor.light === color) ? [k.s] : []); }
 }
 let Date_;
 async function run(setup, family, now) {
@@ -28,12 +28,16 @@ async function run(setup, family, now) {
   const city = { name: 'Karachi', lat: 24.8608, lon: 67.0104, tz: 'Asia/Karachi' }, base = { city, method: 'Karachi', madhab: 'hanafi', sunrise: true, ishaBy: true, days: {} };
   const mosque = { ...base, days }, noon = new Date(2027, 0, 10, 13, 0), families = ['small', 'medium', 'large', 'accessoryRectangular', 'accessoryCircular', 'accessoryInline'], html = [];
   for (const [name, s] of [['mosque', mosque], ['city', base]]) for (const f of families) { const w = await run(s, f, noon); assert(w.refreshAfterDate > noon); html.push(`<div class="${f}">${w.html()}</div>`); if (process.argv[3]) console.log(name, f, w.texts().join(' | ')); }
-  let t = (await run(mosque, 'small', noon)).texts(); assert.deepStrictEqual([t[0], t[1], t.at(-1)], ['Asr prayer', '1:49', 'Mosque timetable']);
-  t = (await run(mosque, 'small', new Date(2027, 0, 10, 23, 0))).texts(); assert.deepStrictEqual(t.slice(0, 2), ['Fajr prayer', '6:33']);
+  let t = (await run(mosque, 'small', noon)).texts(); assert.deepStrictEqual([t[0], t[1], t.at(-1)], ['Next: Asr', '1:49', 'Mosque timetable']);
+  t = (await run(mosque, 'small', new Date(2027, 0, 10, 23, 0))).texts(); assert.deepStrictEqual(t.slice(0, 2), ['Next: Fajr', '6:33']);
   // Maghrib 16:05 to Fajr 06:33 is 14 h 28 min, so Isha is by 23:19.
   assert.strictEqual(t[3], 'Isha by 11:19'); const night = new Date(2027, 0, 10, 23, 0), row = (t, k) => t[t.indexOf(k) + 1];
   t = (await run(mosque, 'large', night)).texts(); assert(t.includes('Sunday, January 10') && row(t, 'Isha by') === '11:19');
-  t = (await run(mosque, 'large', new Date(2027, 0, 10, 23, 30))).texts(); assert(t.includes('Monday, January 11'));
+  t = (await run(mosque, 'large', new Date(2027, 0, 10, 23, 30))).texts(); assert(t.includes('Sunday, January 10'));
+  // Green is the prayer whose time it is now, and nothing between sunrise and Dhuhr.
+  const green = async (s, h, m) => (await run(s, 'medium', new Date(2027, 0, 10, h, m))).texts('#0f6b4f');
+  for (const [h, m, want] of [[13, 0, ['Dhuhr', '12:12']], [13, 49, ['Asr', '1:49']], [7, 0, ['Fajr', '6:33']], [9, 0, []], [12, 11, []], [23, 45, ['Isha', '5:20']], [3, 0, ['Isha', '5:20']]]) for (const s of [mosque, { ...mosque, sunrise: false, ishaBy: false }]) assert.deepStrictEqual(await green(s, h, m), want, h + ':' + m);
+  assert.strictEqual((await run({ ...mosque, sunrise: false }, 'medium', new Date(2027, 0, 10, 7, 0))).refreshAfterDate.getHours(), 8);
   assert.strictEqual((await run(mosque, 'small', night)).refreshAfterDate.getMinutes(), 19);
   t = (await run(mosque, 'small', new Date(2027, 0, 10, 7, 0))).texts(); assert.strictEqual(t[3], 'Sunrise 8:18');
   t = (await run({ ...mosque, sunrise: false, ishaBy: false }, 'large', noon)).texts(); assert(!t.includes('Sunrise') && !t.includes('Isha by'));
@@ -45,7 +49,7 @@ async function run(setup, family, now) {
   t = (await run({ ...mosque, city: null }, 'small', new Date(2027, 2, 2))).texts(); assert.strictEqual(t[0], 'Prayer times');
   const at = new Date(2027, 0, 10), p = adhan.CalculationMethod.Karachi(); p.madhab = 'hanafi'; p.highLatitudeRule = 'middleofthenight';
   const x = new adhan.PrayerTimes(new adhan.Coordinates(24.8608, 67.0104), at, p), asr = x.asr.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Karachi' }).replace(/\s*[ap]\.?m\.?/i, '');
-  t = (await run(base, 'large', new Date(+x.dhuhr + 6e4))).texts(); assert(t.includes(asr) && t[0] === 'Asr prayer');
+  t = (await run(base, 'large', new Date(+x.dhuhr + 6e4))).texts(); assert(t.includes(asr) && t[0] === 'Next: Asr');
   if (process.argv[2]) fs.writeFileSync(process.argv[2], `<style>:root{color-scheme:light}body{background:#8aa;display:flex;flex-wrap:wrap;gap:12px}body>div{box-sizing:border-box;padding:16px;border-radius:22px;background:light-dark(#fff,#15181c);overflow:hidden}.small{width:158px;height:158px}.medium{width:338px;height:158px}.large{width:338px;height:354px}[class^=acc]{color:#fff;background:#25355a!important;padding:4px!important;width:158px;height:72px}.accessoryCircular{width:72px!important}</style>` + html.join(''));
   console.log('widget ok');
 })().catch(e => { console.error(e); process.exitCode = 1; });

@@ -30,6 +30,11 @@ function addIshaBy(x) {
   const next = dayTimes(new Date(x.d.getFullYear(), x.d.getMonth(), x.d.getDate() + 1)), a = timeOf(x, 'maghrib'), b = next && timeOf(next, 'fajr');
   if (a && b) x.t.ishaBy = new Date(Math.floor((+a + +b) / 12e4) * 6e4);
 }
+// The prayer whose time it is now. Fajr ends at sunrise, so from then until Dhuhr there is none.
+function current() {
+  const now = new Date(), begun = [-1, 0].map(i => dayTimes(dayOn(i))).filter(Boolean).flatMap(x => FIVE.map(k => ({ k, at: timeOf(x, k), x }))).filter(p => p.at && p.at <= now).sort((a, b) => a.at - b.at), p = begun.pop();
+  return p && !(p.k === 'fajr' && p.x.t.sunrise <= now) ? p : null;
+}
 // What is running out now, if its row was asked for: Fajr until sunrise, or Isha until halfway through the night.
 function ending() {
   const now = new Date();
@@ -48,21 +53,21 @@ function countdown(box, at, size, color) {
   const d = box.addDate(at); d.applyRelativeStyle(); d.font = Font.systemFont(size); if (color) d.textColor = color; d.lineLimit = 1; d.minimumScaleFactor = 0.7;
 }
 function hero(box, next) {
-  put(box, NAME[next.k] + ' prayer', 14, SOFT);
+  put(box, 'Next: ' + NAME[next.k], 14, SOFT);
   put(box, fmt(next.at, next.x.tz), 34, INK, true);
   countdown(box, next.at, 14, SOFT);
 }
-// One day. A time that has passed is grey, the row that matters now is green and bold.
-function table(box, main, size, gap, large) {
-  const x = main.x, jamaah = large && FIVE.some(k => x.t[k] && x.t[k + '_j']), W = large ? 64 : 48;
+// One day. The prayer whose time it is now is green and bold, and times before it are grey.
+function table(box, x, active, size, gap, large) {
+  const jamaah = large && FIVE.some(k => x.t[k] && x.t[k + '_j']), W = large ? 64 : 48;
   const cell = (row, text, color, bold) => { const c = row.addStack(); c.size = new Size(W, 0); c.addSpacer(); put(c, text, size, color, bold); };
   const line = (name, a, b, color, bold) => { const row = box.addStack(); row.centerAlignContent(); put(row, name, size, color, bold); row.addSpacer(); cell(row, a, color, bold); if (jamaah) cell(row, b, color, bold); };
   if (jamaah) { line(' ', 'Begins', 'Jama’ah', SOFT); box.addSpacer(gap); }
   if (SETUP.ishaBy) addIshaBy(x);
   ROWS.forEach((k, i) => {
-    const at = timeOf(x, k), j = x.t[k] && x.t[k + '_j'], isNext = k === main.k;
+    const at = timeOf(x, k), j = x.t[k] && x.t[k + '_j'], on = !!active && k === active.k;
     if (i) box.addSpacer(gap);
-    line(NAME[k], at ? fmt(at, x.tz) : '–', j ? fmt(j, x.tz) : '', isNext ? GREEN : at && at <= new Date() ? SOFT : INK, isNext);
+    line(NAME[k], at ? fmt(at, x.tz) : '–', j ? fmt(j, x.tz) : '', on ? GREEN : at && at <= new Date() ? SOFT : INK, on);
   });
 }
 
@@ -74,9 +79,10 @@ function build(family) {
     const t = put(w, 'Your timetable has ended. Add the new one on the web page.', 12, lock ? null : SOFT); t.lineLimit = 4;
     w.refreshAfterDate = new Date(Date.now() + 36e5); return w;
   }
-  const end = ending(), then = end || after, main = end && end.k === 'ishaBy' ? end : next;   // tonight's rows stay until Isha has run out
+  const end = ending(), then = end || after, active = current(), x = (active || next).x;   // tonight's rows stay until Fajr, while it is Isha time
   // iOS decides when it really redraws. This asks for it just after the next change.
-  w.refreshAfterDate = new Date(Math.min(next.at, end ? end.at : next.at) + 3e4);
+  const rise = active && active.k === 'fajr' && x.t.sunrise;
+  w.refreshAfterDate = new Date(Math.min(next.at, end ? end.at : next.at, rise || next.at) + 3e4);
   const line = then && `${end ? '' : 'Then '}${NAME[then.k]} ${fmt(then.at, then.x.tz)}`;
   const now = `${NAME[next.k]} ${fmt(next.at, next.x.tz)}`;
   if (family === 'accessoryInline') { put(w, now, 14); return w; }
@@ -91,11 +97,11 @@ function build(family) {
   if (family === 'medium') {
     const many = ROWS.length - 5; w.setPadding(12, 16, 12, 16);
     const row = w.addStack(), a = row.addStack(); a.layoutVertically(); hero(a, next); a.addSpacer(10); put(a, source(next.x), 12, SOFT); row.addSpacer();
-    const b = row.addStack(); b.layoutVertically(); b.size = new Size(140, 0); table(b, main, [14, 13, 12][many], [7, 4, 2][many], false); return w;
+    const b = row.addStack(); b.layoutVertically(); b.size = new Size(140, 0); table(b, x, active, [14, 13, 12][many], [7, 4, 2][many], false); return w;
   }
   hero(w, next); w.addSpacer();
-  put(w, main.x.d.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' }), 14, INK, true); w.addSpacer(2); put(w, source(main.x), 12, SOFT); w.addSpacer(8);
-  table(w, main, 15, ROWS.length > 6 ? 4 : 7, true);
+  put(w, x.d.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' }), 14, INK, true); w.addSpacer(2); put(w, source(x), 12, SOFT); w.addSpacer(8);
+  table(w, x, active, 15, ROWS.length > 6 ? 4 : 7, true);
   return w;
 }
 
