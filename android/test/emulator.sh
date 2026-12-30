@@ -8,6 +8,7 @@ adb shell cmd alarm set-timezone Asia/Karachi || adb shell setprop persist.sys.t
 adb shell settings put system time_12_24 24
 adb shell settings put global auto_time 0; adb shell date 123014402026.00
 adb logcat -c
+for i in 1 2 3; do adb shell input keyevent HOME; sleep 2; done
 adb install android/build/prayer-times.apk; adb shell am start -W -n $P/.MainActivity; sleep 8; shot app
 adb shell run-as $P true 2>/dev/null; adb shell cat /data/data/$P/shared_prefs/widget.xml > shots/prefs.xml
 adb push test/pdf/two-months.pdf /sdcard/Download/timetable.pdf >/dev/null
@@ -16,8 +17,8 @@ for i in 1 2 3; do adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb
 tap "Isha by.*"; tap "Add the widget"; shot pin
 tap "Add automatically|Add to home screen|Add" ; shot added; adb shell input keyevent HOME; sleep 4; shot home
 adb shell dumpsys alarm | grep -A6 "$P" | head -30 > shots/alarm.txt
-adb shell input swipe 1000 1300 100 1300 80; sleep 2; shot home-page2; adb shell input swipe 150 1500 900 1500 200
-adb shell am start -W -n $P/.Gallery; sleep 5; shot sizes; adb shell am start -W -S -n $P/.Gallery --ei page 1; sleep 2; shot sizes-large; adb shell input keyevent HOME; sleep 2
+adb shell input swipe 900 900 100 900 300; sleep 3; adb shell uiautomator dump /sdcard/u.xml; adb shell cat /sdcard/u.xml > shots/home.xml; shot home-page2; adb shell input swipe 150 1500 900 1500 200
+adb shell am start -W -S -n $P/.Gallery; sleep 5; shot sizes; adb shell am start -W -S -n $P/.Gallery --ei page 1; sleep 3; shot sizes-large; adb shell input keyevent HOME; sleep 2
 adb shell cmd uimode night yes; sleep 4; shot home-dark
 # At the moment that Asr begins the widget should move on by itself.
 adb shell date 123016162026.55; sleep 3; shot before-asr; sleep 12; shot after-asr
