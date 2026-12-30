@@ -1,0 +1,12 @@
+    RTC #21: Alarm{e80173a type 1 origWhen 1798629420500 whenElapsed 5864892 io.github.lakho01.prayertimes}
+      tag=*alarm*:io.github.lakho01.prayertimes.REFRESH
+      type=RTC origWhen=2026-12-30 16:17:00.500 window=0 exactAllowReason=policy_permission repeatInterval=0 count=0 flags=0x1
+      policyWhenElapsed: requester=+1h36m9s796ms app_standby=-7s554ms device_idle=-- battery_saver=-7s554ms tare=-7s554ms
+      whenElapsed=+1h36m9s796ms maxWhenElapsed=+1h36m9s796ms
+      operation=PendingIntent{479bfeb: PendingIntentRecord{b128148 io.github.lakho01.prayertimes broadcastIntent}}
+      idle-options=Bundle[{android.pendingIntent.backgroundActivityAllowed=false, android:broadcast.temporaryAppAllowlistReasonCode=302, android:broadcast.temporaryAppAllowlistDuration=10000, android:broadcast.temporaryAppAllowlistReason=, android:broadcast.temporaryAppAllowlistType=0, android:broadcast.flags=8}]
+    ELAPSED #22: Alarm{ff52be1 type 3 origWhen 7199999 whenElapsed 7199999 com.google.android.gms}
+      tag=*alarm*:com.google.android.location.ALARM_WAKEUP_SENSOR_UPLOADER
+      type=ELAPSED origWhen=+1h58m24s903ms window=+1h0m0s0ms repeatInterval=0 count=0 flags=0x0
+      policyWhenElapsed: requester=+1h58m24s903ms app_standby=-1s668ms device_idle=-- battery_saver=-39s486ms tare=-39s486ms
+      whenElapsed=+1h58m24s903ms maxWhenElapsed=+2h58m24s903ms

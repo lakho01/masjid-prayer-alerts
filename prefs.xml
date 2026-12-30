@@ -1,0 +1,4 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="setup">{&quot;city&quot;:{&quot;name&quot;:&quot;Karachi&quot;,&quot;lat&quot;:24.861,&quot;lon&quot;:67.01,&quot;tz&quot;:&quot;Asia/Karachi&quot;},&quot;method&quot;:&quot;Karachi&quot;,&quot;madhab&quot;:&quot;hanafi&quot;,&quot;sunrise&quot;:true,&quot;ishaBy&quot;:false,&quot;days&quot;:{}}</string>
+</map>
