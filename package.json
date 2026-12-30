@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "stamp": "node stamp.js",
-    "test": "node stamp.js --check && node test/parse.test.js"
+    "test": "node stamp.js --check && node test/parse.test.js && node test/widget.test.js"
   },
   "devDependencies": {
     "pdfjs-dist": "5.5.207"

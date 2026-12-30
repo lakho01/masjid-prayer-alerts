@@ -3,7 +3,8 @@
 A web page that turns a mosque's monthly PDF timetable into a calendar file with an alert for each prayer. With no timetable, it calculates times for a city you choose. No app, no account, no location request. PDFs are read on your device and never uploaded.
 
 - `docs/` is the whole page. It is static, so any web host works, including GitHub Pages.
-- `npm install && npm test` checks the PDF reading against the made-up timetables in `test/pdf`.
+- `docs/widget.js` is an iPhone widget for the free [Scriptable](https://scriptable.app/) app. The page fills in the person's timetable or city and copies it, ready to paste.
+- `npm install && npm test` checks the PDF reading against the made-up timetables in `test/pdf`, and draws the widget against a stand-in for Scriptable.
 - After changing anything in `docs/`, run `npm run stamp`, so phones load the new version instead of a saved old one.
 - PDFs that are scans or photos can't be read yet.
 

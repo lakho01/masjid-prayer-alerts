@@ -1,0 +1,41 @@
+// Runs docs/widget.js against a small stand-in for Scriptable. With a path, also writes the pictures there as a web page.
+const fs = require('fs'), vm = require('vm'), assert = require('assert'), docs = __dirname + '/../docs/';
+const lib = fs.readFileSync(docs + 'lib/adhan.js', 'utf8'), src = fs.readFileSync(docs + 'widget.js', 'utf8');
+const adhan = require(docs + 'lib/adhan.js'), css = c => !c ? 'inherit' : c.light ? `light-dark(${c.light},${c.dark})` : c.hex;
+const node = (tag, extra) => Object.assign({ tag }, extra);
+class Stack {
+  constructor(v) { this.v = v; this.kids = []; }
+  addText(s) { assert.strictEqual(typeof s, 'string'); assert(!/undefined|Invalid|NaN/.test(s), s); const t = node('t', { s }); this.kids.push(t); return t; }
+  addDate(at) { assert(at instanceof Date_ && !isNaN(at)); const t = node('t', { s: '1 hr, 56 min', at, applyRelativeStyle() { t.rel = true; } }); this.kids.push(t); return t; }
+  addSpacer(n) { this.kids.push(node('s', { n })); }
+  addStack() { const k = new Stack(false); this.kids.push(k); return k; }
+  layoutVertically() { this.v = true; } centerAlignContent() {} setPadding() {}
+  html() { const z = this.size && this.size.w ? `width:${this.size.w}px;flex:none;` : ''; return `<div style="display:flex;flex-direction:${this.v ? 'column' : 'row'};${z}${this.v ? '' : 'align-items:center;'}${this.root ? 'height:100%' : ''}">` + this.kids.map(k => k instanceof Stack ? k.html() : k.tag === 's' ? `<i style="${k.n == null ? 'flex:1' : `flex:none;${this.v ? 'height' : 'width'}:${k.n}px`}"></i>` : `<span style="white-space:nowrap;color:${css(k.textColor)};font:${k.font.b ? 700 : 400} ${k.font.z}px/1.2 system-ui">${k.s}</span>`).join('') + '</div>'; }
+  texts() { return this.kids.flatMap(k => k instanceof Stack ? k.texts() : k.tag === 't' ? [k.s] : []); }
+}
+let Date_;
+async function run(setup, family, now) {
+  class FakeDate extends Date { constructor(...a) { super(...(a.length ? a : [now])); } static now() { return +now; } }
+  Date_ = Date; let made = null;
+  class Color { constructor(hex) { this.hex = hex; } static dynamic(a, b) { return { light: a.hex, dark: b.hex }; } }
+  const ctx = { Date: FakeDate, Intl, Math, Color, Font: { systemFont: z => ({ z }), boldSystemFont: z => ({ z, b: 1 }) }, Size: class { constructor(w, h) { this.w = w; this.h = h; } }, ListWidget: class extends Stack { constructor() { super(true); this.root = true; } }, config: { widgetFamily: family, runsInApp: false }, Script: { setWidget: w => { made = w; }, complete() {} } };
+  const text = `const SETUP = ${JSON.stringify(setup)};\nconst adhan = (() => { const exports = {}, module = { exports };\n${lib}\nreturn exports; })();\n${src}`;
+  await vm.runInNewContext(`(async () => {${text}\n})()`, ctx); assert(made); return made;
+}
+(async () => {
+  const day = { fajr: 393, fajr_j: 420, sunrise: 498, dhuhr: 732, dhuhr_j: 765, asr: 829, asr_j: 855, maghrib: 965, isha: 1040, isha_j: 1080 }, days = {};
+  for (let d = 1; d <= 31; d++) days[20270100 + d] = day;
+  const city = { name: 'Karachi', lat: 24.8608, lon: 67.0104, tz: 'Asia/Karachi' }, base = { city, method: 'Karachi', madhab: 'hanafi', days: {} };
+  const mosque = { ...base, days }, noon = new Date(2027, 0, 10, 13, 0), families = ['small', 'medium', 'large', 'accessoryRectangular', 'accessoryCircular', 'accessoryInline'], html = [];
+  for (const [name, s] of [['mosque', mosque], ['city', base]]) for (const f of families) { const w = await run(s, f, noon); assert(w.refreshAfterDate > noon); html.push(`<div class="${f}">${w.html()}</div>`); if (process.argv[3]) console.log(name, f, w.texts().join(' | ')); }
+  let t = (await run(mosque, 'small', noon)).texts(); assert.deepStrictEqual([t[0], t[1], t.at(-1)], ['Asr prayer', '1:49', 'Mosque timetable']);
+  t = (await run(mosque, 'small', new Date(2027, 0, 10, 23, 0))).texts(); assert.deepStrictEqual(t.slice(0, 2), ['Fajr prayer', '6:33']);
+  t = (await run(mosque, 'large', noon)).texts(); assert(t.includes('Jama’ah') && t.includes('2:15'));
+  t = (await run(mosque, 'small', new Date(2027, 1, 2, 13))).texts(); assert.strictEqual(t.at(-1), 'Karachi (timetable ended)');
+  t = (await run({ ...mosque, city: null }, 'small', new Date(2027, 2, 2))).texts(); assert.strictEqual(t[0], 'Prayer times');
+  const at = new Date(2027, 0, 10), p = adhan.CalculationMethod.Karachi(); p.madhab = 'hanafi'; p.highLatitudeRule = 'middleofthenight';
+  const x = new adhan.PrayerTimes(new adhan.Coordinates(24.8608, 67.0104), at, p), asr = x.asr.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Karachi' }).replace(/\s*[ap]\.?m\.?/i, '');
+  t = (await run(base, 'large', new Date(+x.dhuhr + 6e4))).texts(); assert(t.includes(asr) && t[0] === 'Asr prayer');
+  if (process.argv[2]) fs.writeFileSync(process.argv[2], `<style>:root{color-scheme:light}body{background:#8aa;display:flex;flex-wrap:wrap;gap:12px}body>div{box-sizing:border-box;padding:16px;border-radius:22px;background:light-dark(#fff,#15181c);overflow:hidden}.small{width:158px;height:158px}.medium{width:338px;height:158px}.large{width:338px;height:354px}[class^=acc]{color:#fff;background:#25355a!important;padding:4px!important;width:158px;height:72px}.accessoryCircular{width:72px!important}</style>` + html.join(''));
+  console.log('widget ok');
+})().catch(e => { console.error(e); process.exitCode = 1; });
