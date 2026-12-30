@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <color name="ground">#ffffff</color><color name="ink">#111827</color><color name="soft">#5b6270</color><color name="active">#0f6b4f</color><color name="line">#d5d8de</color><color name="header">#2a2660</color>
+  <dimen name="corner">22dp</dimen>
+  <style name="App" parent="@android:style/Theme.Material.Light.NoActionBar"><item name="android:statusBarColor">@color/header</item><item name="android:navigationBarColor">@color/header</item><item name="android:windowBackground">@color/header</item></style>
+  <!-- Sizes are in dp, not sp: a widget cannot scroll, so larger text would be cut off. -->
+  <style name="Text"><item name="android:layout_width">wrap_content</item><item name="android:layout_height">wrap_content</item><item name="android:textColor">@color/ink</item><item name="android:textSize">14dp</item><item name="android:maxLines">1</item><item name="android:ellipsize">end</item><item name="android:includeFontPadding">false</item></style>
+  <style name="Soft" parent="Text"><item name="android:textColor">@color/soft</item></style>
+  <style name="Time" parent="Text"><item name="android:textSize">32dp</item><item name="android:textStyle">bold</item></style>
+</resources>

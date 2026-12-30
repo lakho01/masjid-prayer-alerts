@@ -3,7 +3,7 @@
 <title>Masjid prayer alerts</title>
 <meta name="claude:search" content="A prayer time notifier that needs no app, account or location. A person adds their mosque's monthly PDF timetable, checks the times it read, and saves a calendar file with an alert for each prayer. Without a PDF it calculates times for a chosen city. Today's prayers show as wide bands in the colours of the sky.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="version" content="c0d3cc3589">
+<meta name="version" content="a5f166be6c">
 <meta name="theme-color" content="#2a2660">
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <style>
@@ -24,7 +24,7 @@ label,legend{font-weight:500;display:block}fieldset{border:0;padding:0;margin:0}
 input,select,button{font:inherit;font-size:16px;color:var(--ink);min-height:44px}
 textarea{width:100%;font:14px/1.4 ui-monospace,monospace;color:var(--ink);background:var(--field);border:1px solid var(--soft);border-radius:8px;padding:8px 12px}
 input[type=text],select{width:100%;background:var(--field);border:1px solid var(--soft);border-radius:8px;padding:8px 12px}
-button{cursor:pointer;border:1px solid var(--act);background:none;border-radius:8px;padding:8px 18px;font-weight:500;color:var(--act)}button.go{background:var(--act);color:var(--on);font-size:18px;padding:12px 26px}button:disabled{opacity:.5}
+button{cursor:pointer;border:1px solid var(--act);background:none;border-radius:8px;padding:8px 18px;font-weight:500;color:var(--act)}a.go{display:inline-block;text-decoration:none;border-radius:8px;font-weight:500}h3{font-size:19px;margin:22px 0 4px;font-weight:600}.app,.in-app .web{display:none}.in-app .app{display:block}button.go,a.go{background:var(--act);color:var(--on);font-size:18px;padding:12px 26px}button:disabled{opacity:.5}
 :focus-visible{outline:3px solid #e2683a;outline-offset:2px}
 #drop{display:grid;place-items:center;text-align:center;border:2px dashed var(--soft);border-radius:12px;padding:26px 16px;min-height:150px;cursor:pointer;margin:0}#drop.over{background:var(--warn)}#drop small{font-weight:300;font-size:14px;color:var(--soft);display:block}
 #pdf{position:absolute;opacity:0;width:1px;height:1px;min-height:0}#pdf:focus-visible+#drop{outline:3px solid #e2683a}
@@ -51,12 +51,12 @@ footer{color:var(--soft);font-size:14px;border-top:1px solid var(--line)}a{color
 <section id="review" hidden><h2>Check the times it read</h2><p id="revmsg"></p><p class="note" id="revwarn" hidden></p>
 <div class="scroll"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
 <p class="quiet" style="margin-top:8px">Tap a time to correct it. If a whole column is wrong, change its heading. Grey times were blank or ditto marks, so they repeat the day above.</p></section>
-<section><h2>When to alert you</h2>
+<section class="web"><h2>When to alert you</h2>
 <div class="two"><fieldset><legend>Prayers</legend><div class="row" id="which"></div></fieldset>
 <div class="two" style="gap:12px"><div><label for="at">Alert for</label><select id="at"><option value="b">Start of the prayer</option><option value="j">Jama’ah (iqamah)</option><option value="both">Both</option></select></div>
 <div><label for="lead">How early</label><select id="lead"><option value="0">At the time</option><option value="5">5 minutes before</option><option value="10">10 minutes before</option><option value="15">15 minutes before</option><option value="20">20 minutes before</option><option value="30">30 minutes before</option></select></div></div></div>
 </section>
-<section id="alerts"><h2>Add the alerts to your calendar</h2>
+<section id="alerts" class="web"><h2>Add the alerts to your calendar</h2>
 <p>This saves one file with every prayer and its alert. Your phone’s own calendar does the rest.</p>
 <div style="max-width:320px;margin-bottom:14px"><label for="span">How far ahead</label><select id="span"><option value="30">30 days</option><option value="90">3 months</option><option value="365">1 year</option></select></div>
 <p id="sum" class="quiet"></p><div class="row"><button class="go" id="ics">Save calendar file</button></div>
@@ -68,17 +68,25 @@ footer{color:var(--soft);font-size:14px;border-top:1px solid var(--line)}a{color
 <details id="s-pc"><summary>Computer</summary><p>For Google Calendar, follow the Android steps above without the Desktop site part. The alerts then appear on your phone.</p></details>
 </div><p class="quiet" style="margin-top:12px">Check that the first alert arrives before you rely on it. Don’t add the same days twice, or you may get two alerts.</p>
 </section>
-<section id="widget"><h2>Put the times on an iPhone Home Screen</h2>
-<p>This widget shows the next prayer, a countdown and today’s times. It runs in Scriptable, a free app that needs no account. It is made from the timetable or city you set above.</p>
-<fieldset style="margin-bottom:14px"><legend>Also show</legend><div class="row"><label class="tick"><input type="checkbox" id="wsun">Sunrise</label><label class="tick"><input type="checkbox" id="wisha">Isha by (halfway through the night)</label></div>
-<p class="quiet">The medium widget shows these as a rising sun and a moon. “Isha by” is the midpoint between Maghrib and the next Fajr. Many scholars say to pray Isha before then, though it can still be prayed until Fajr. Follow your own mosque where it differs.</p></fieldset>
+<section id="widget"><h2>Put the times on your Home Screen</h2>
+<p>The widget shows the next prayer, a countdown and today’s times, with the active prayer in green.</p>
+<fieldset ><legend>Also show</legend><div class="row"><label class="tick"><input type="checkbox" id="wsun">Sunrise</label><label class="tick"><input type="checkbox" id="wisha">Isha by (halfway through the night)</label></div>
+<p class="quiet">Medium widgets show these as a rising sun and a moon. “Isha by” is the midpoint between Maghrib and the next Fajr. Many scholars say to pray Isha before then, though it can still be prayed until Fajr. Follow your own mosque where it differs.</p></fieldset>
+<div class="app"><div class="row"><button class="go" id="addw">Add the widget</button></div><p class="note" id="amsg" role="status" style="margin-top:14px" hidden></p>
+<p class="quiet" style="margin-top:12px">Changes here show on the widget straight away. The widget can’t ring. For alerts, use the calendar file on <a href="https://lakho01.github.io/masjid-prayer-alerts/">the web page</a>.</p></div>
+<div class="web"><h3>iPhone</h3>
+<p>It runs in Scriptable, a free app that needs no account. It is made from the timetable or city you set above.</p>
 <div class="row"><button class="go" id="copyw" disabled>Copy the widget</button></div>
 <p class="note" id="wmsg" role="status" style="margin-top:14px" hidden></p>
 <p class="quiet" id="wsum" style="margin-top:12px"></p>
 <ol><li>Get <a href="https://apps.apple.com/app/scriptable/id1405459188">Scriptable from the App Store</a>.</li><li>Come back to this page and tap Copy the widget.</li><li>In Scriptable, tap +, then paste. Tap the name at the top, call it “Prayer times”, and close it.</li><li>Touch and hold your Home Screen, tap Edit, then Add Widget. Choose Scriptable and a size.</li><li>Touch and hold the new widget, tap Edit Widget, and set Script to “Prayer times”.</li></ol>
 <p class="quiet">For the Lock Screen, touch and hold it, tap Customize, and add Scriptable there. iOS decides when a widget redraws, so it can take a few minutes to move on to the next prayer. A widget can’t ring, so use the calendar file for alerts. When you add a new timetable or change a setting here, copy the widget again and paste it over the old one.</p>
 <details id="wshow"><summary>If copying doesn’t work</summary><p>Select all of this text and copy it.</p><textarea id="wtext" readonly rows="6" aria-label="Widget script"></textarea></details>
+<h3>Android</h3>
+<p>It is a small app of its own, with no ads, no account and no internet access. You choose your city or add your timetable inside it.</p>
+<div class="row"><a class="go" href="prayer-times.apk" download>Download the Android app</a></div>
+<ol><li>Open the downloaded file, prayer-times.apk. If Android asks, allow your browser to install apps.</li><li>Android warns about apps from outside the Play Store. Choose to install it anyway if you trust this page.</li><li>Open Prayer times and check your city, or add your mosque’s PDF.</li><li>Tap Add the widget.</li></ol></div>
 </section></main>
 <footer><p>No account, no location access. City times are calculated and can differ from your mosque by several minutes, so go by your mosque where they disagree.</p><p>City list from <a href="https://www.geonames.org/">GeoNames</a> (CC BY 4.0). Calculations by <a href="https://github.com/batoulapps/adhan-js">Adhan</a>.</p></footer>
-<script src="lib/adhan.js?v=c0d3cc3589"></script><script src="parse.js?v=c0d3cc3589"></script><script src="pdf.js?v=c0d3cc3589"></script><script src="app.js?v=c0d3cc3589"></script>
+<script src="lib/adhan.js?v=a5f166be6c"></script><script src="parse.js?v=a5f166be6c"></script><script src="pdf.js?v=a5f166be6c"></script><script src="app.js?v=a5f166be6c"></script>
 </body></html>

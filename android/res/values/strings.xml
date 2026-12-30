@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app">Prayer times</string>
+  <string name="about">The next prayer, a countdown and today’s times</string>
+  <string name="set_up">Tap to choose your city or add your mosque’s timetable</string>
+  <string name="ended">Your timetable has ended. Tap to add the new one</string>
+  <string name="begins">Begins</string>
+  <string name="jamaah">Jama’ah</string>
+  <string name="sunrise">Sunrise</string>
+  <string name="isha_by">Isha by</string>
+</resources>

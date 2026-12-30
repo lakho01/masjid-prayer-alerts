@@ -116,14 +116,20 @@ async function saveIcs() {
 
 // The iPhone widget: this person's setup, the Adhan library and widget.js in one script to paste into Scriptable.
 let parts = null;
-function widgetScript() {
+const APP = window.AndroidWidget;   // set only inside the Android app
+if (APP) document.documentElement.classList.add('in-app');
+function widgetSetup() {
   const days = {}, c = S.city;
   for (const r of S.rows) { const t = {}; for (const k of T.KINDS) { const m = r.cells[k] != null ? T.minutes(k, r.cells[k]) : null; if (m != null) t[k] = m; } if (Object.keys(t).length) days[r.y * 10000 + (r.m + 1) * 100 + r.d] = t; }
-  if (!parts || !c && !Object.keys(days).length) return '';
-  const setup = { city: c && { name: c[0], lat: c[3], lon: c[4], tz: c[5] }, method: S.method, madhab: S.madhab, sunrise: S.wsun, ishaBy: S.wisha, days };
+  if (!c && !Object.keys(days).length) return null;
+  return { city: c && { name: c[0], lat: c[3], lon: c[4], tz: c[5] }, method: S.method, madhab: S.madhab, sunrise: S.wsun, ishaBy: S.wisha, days };
+}
+function widgetScript() {
+  const setup = widgetSetup(); if (!parts || !setup) return '';
   return `const SETUP = ${JSON.stringify(setup)};\nconst adhan = (() => { const exports = {}, module = { exports };\n${parts[0]}\nreturn exports; })();\n${parts[1]}`;
 }
 function drawWidget() {
+  if (APP) { const setup = widgetSetup(); if (setup) APP.save(JSON.stringify(setup)); return; }
   const text = widgetScript(); $('copyw').disabled = !text; $('wtext').value = text; say('', 'wmsg');
   $('wsum').textContent = !S.rows.length && !S.city ? 'Add a timetable or choose a city first.' : 'Your widget will use ' + (S.rows.length ? 'your mosque’s timetable' + (S.city ? `, then city times for ${label(S.city)} on days it doesn’t cover.` : '.') : `city times for ${label(S.city)}.`);
 }
@@ -149,13 +155,13 @@ $('pdf').onchange = e => { readFile(e.target.files[0]); e.target.value = ''; };
 $('drop').ondragover = e => { e.preventDefault(); $('drop').classList.add('over'); }; $('drop').ondragleave = () => $('drop').classList.remove('over');
 $('drop').ondrop = e => { e.preventDefault(); $('drop').classList.remove('over'); readFile(e.dataTransfer.files[0]); };
 $('rm').onclick = () => { S.rows = []; S.file = ''; S.info = null; changed(); };
-$('city').oninput = search; $('city').onfocus = e => e.target.select(); $('ics').onclick = saveIcs; $('copyw').onclick = copyWidget;
+$('city').oninput = search; $('city').onfocus = e => e.target.select(); $('ics').onclick = saveIcs; $('copyw').onclick = copyWidget; $('addw').onclick = () => { if (!APP.add()) say('Touch and hold your Home Screen, tap Widgets, and choose Prayer times.', 'amsg'); };
 for (const k of ['wsun', 'wisha']) { $(k).checked = S[k]; $(k).onchange = e => { S[k] = e.target.checked; changed(); }; }
 if (S.city) $('city').value = label(S.city);
 changed(); setInterval(drawSky, 3e4); 
 // Load a newer version of the page if there is one: on opening, and on coming back to a tab left for a while.
 async function update() {
-  if (!VERSION || window.claude) return;
+  if (!VERSION || window.claude || APP) return;
   try {
     const r = await fetch('./', { cache: 'no-store' }), v = r.ok && (/<meta name="version" content="(\w+)"/.exec(await r.text()) || [])[1];
     if (!v || v === VERSION || sessionStorage.getItem('tried') === v) return;
@@ -166,6 +172,6 @@ let picking = false, left = Date.now();
 $('pdf').addEventListener('click', () => { picking = true; }); for (const t of ['change', 'cancel']) $('pdf').addEventListener(t, () => { picking = false; });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { left = Date.now(); return; } drawSky(); if (!picking && Date.now() - left > 5 * 6e4) update(); });
 update();
-Promise.all(['lib/adhan.js', 'widget.js'].map(f => fetch(f + Q).then(r => { if (!r.ok) throw r.status; return r.text(); }))).then(p => { parts = p; drawWidget(); }).catch(() => say('The widget didn’t load. Reload the page to try again.', 'wmsg'));
+if (!APP) Promise.all(['lib/adhan.js', 'widget.js'].map(f => fetch(f + Q).then(r => { if (!r.ok) throw r.status; return r.text(); }))).then(p => { parts = p; drawWidget(); }).catch(() => say('The widget didn’t load. Reload the page to try again.', 'wmsg'));
 fetch('cities.json' + Q).then(r => r.json()).then(c => { cities = c; if (!S.city && !S.rows.length) { const g = c.find(x => x[5] === myTz); if (g) setCity(g, true); } if (document.activeElement === $('city')) search(); }).catch(() => { $('citymsg').textContent = 'The city list didn’t load. Reload the page to try again.'; });
 }

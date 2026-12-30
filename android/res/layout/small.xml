@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="14dp" android:id="@android:id/background" android:background="@drawable/ground">
+<TextView android:id="@+id/next" style="@style/Soft"/>
+<TextView android:id="@+id/time" style="@style/Time"/>
+<Chronometer android:id="@+id/countdown" style="@style/Soft"/>
+<FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"/>
+<TextView android:id="@+id/then" style="@style/Text" android:textSize="13dp"/>
+<TextView android:id="@+id/source" style="@style/Soft" android:textSize="12dp" android:layout_marginTop="3dp"/>
+</LinearLayout>
