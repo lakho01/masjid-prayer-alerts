@@ -2,7 +2,7 @@
 # Installs the app on a running emulator, sets it up, adds the widget and takes pictures into shots/.
 P=io.github.lakho01.prayertimes; mkdir -p shots; n=0
 shot() { n=$((n+1)); adb exec-out screencap -p > "shots/$n-$1.png"; }
-tap() { for i in 1 2 3 4 5 6; do adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; b=$(adb shell cat /sdcard/u.xml | tr '>' '\n' | grep -iE "(text|content-desc)=\"($1)\"" | head -1 | grep -oE '\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]'); [ -n "$b" ] && { set -- $(echo "$b" | tr -c '0-9\n' ' '); adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)); sleep 2; return 0; }; sleep 2; done; echo "not found: $1" >> shots/log.txt; adb shell cat /sdcard/u.xml > "shots/missing-$n.xml"; return 1; }
+tap() { for i in 1 2 3 4 5 6; do adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; b=$(adb shell cat /sdcard/u.xml | tr '>' '\n' | grep -iE "(text|content-desc)=\"($1)\"" | tail -1 | grep -oE '\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]'); [ -n "$b" ] && { set -- $(echo "$b" | tr -c '0-9\n' ' '); adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)); sleep 2; return 0; }; sleep 2; done; echo "not found: $1" >> shots/log.txt; adb shell cat /sdcard/u.xml > "shots/missing-$n.xml"; return 1; }
 adb root; sleep 3; adb wait-for-device
 adb shell cmd alarm set-timezone Asia/Karachi || adb shell setprop persist.sys.timezone Asia/Karachi
 adb shell settings put system time_12_24 24
