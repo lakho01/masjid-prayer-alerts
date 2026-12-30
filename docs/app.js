@@ -6,7 +6,7 @@ const METHODS = { MoonsightingCommittee: 'Moonsighting Committee', MuslimWorldLe
 const BY = { GB: 'MoonsightingCommittee', IE: 'MoonsightingCommittee', US: 'NorthAmerica', CA: 'NorthAmerica', SA: 'UmmAlQura', EG: 'Egyptian', PK: 'Karachi', IN: 'Karachi', BD: 'Karachi', AF: 'Karachi', AE: 'Dubai', QA: 'Qatar', KW: 'Kuwait', SG: 'Singapore', MY: 'Singapore', ID: 'Singapore', BN: 'Singapore', TR: 'Turkey', IR: 'Tehran' };
 const KEY = 'prayer-alerts-1', myTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
 const VERSION = document.querySelector('meta[name=version]').content, Q = VERSION && '?v=' + VERSION;
-let S = { rows: [], file: '', info: null, city: null, guessed: false, method: 'MuslimWorldLeague', madhab: 'shafi', which: FIVE.slice(), at: 'b', lead: 0, span: 30 }, cities = [];
+let S = { rows: [], file: '', info: null, city: null, guessed: false, method: 'MuslimWorldLeague', madhab: 'shafi', which: FIVE.slice(), at: 'b', lead: 0, span: 30, wsun: true, wisha: false }, cities = [];
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY)) || {}); } catch {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 const say = (t, id = 'msg') => { $(id).textContent = t; $(id).hidden = !t; };
@@ -120,7 +120,7 @@ function widgetScript() {
   const days = {}, c = S.city;
   for (const r of S.rows) { const t = {}; for (const k of T.KINDS) { const m = r.cells[k] != null ? T.minutes(k, r.cells[k]) : null; if (m != null) t[k] = m; } if (Object.keys(t).length) days[r.y * 10000 + (r.m + 1) * 100 + r.d] = t; }
   if (!parts || !c && !Object.keys(days).length) return '';
-  const setup = { city: c && { name: c[0], lat: c[3], lon: c[4], tz: c[5] }, method: S.method, madhab: S.madhab, days };
+  const setup = { city: c && { name: c[0], lat: c[3], lon: c[4], tz: c[5] }, method: S.method, madhab: S.madhab, sunrise: S.wsun, ishaBy: S.wisha, days };
   return `const SETUP = ${JSON.stringify(setup)};\nconst adhan = (() => { const exports = {}, module = { exports };\n${parts[0]}\nreturn exports; })();\n${parts[1]}`;
 }
 function drawWidget() {
@@ -150,6 +150,7 @@ $('drop').ondragover = e => { e.preventDefault(); $('drop').classList.add('over'
 $('drop').ondrop = e => { e.preventDefault(); $('drop').classList.remove('over'); readFile(e.dataTransfer.files[0]); };
 $('rm').onclick = () => { S.rows = []; S.file = ''; S.info = null; changed(); };
 $('city').oninput = search; $('city').onfocus = e => e.target.select(); $('ics').onclick = saveIcs; $('copyw').onclick = copyWidget;
+for (const k of ['wsun', 'wisha']) { $(k).checked = S[k]; $(k).onchange = e => { S[k] = e.target.checked; changed(); }; }
 if (S.city) $('city').value = label(S.city);
 changed(); setInterval(drawSky, 3e4); 
 // Load a newer version of the page if there is one: on opening, and on coming back to a tab left for a while.

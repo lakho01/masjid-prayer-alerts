@@ -1,6 +1,7 @@
 // The iPhone widget, for the free Scriptable app. The page puts two lines in front of this file when it is copied:
-// SETUP (city, method, Asr rule and the mosque's days) and the Adhan library. Nothing is sent anywhere.
-const NAME = { fajr: 'Fajr', sunrise: 'Sunrise', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha' };
+// SETUP (city, method, Asr rule, extra rows and the mosque's days) and the Adhan library. Nothing is sent anywhere.
+const ROWS = ['fajr', ...(SETUP.sunrise ? ['sunrise'] : []), 'dhuhr', 'asr', 'maghrib', 'isha', ...(SETUP.ishaBy ? ['ishaBy'] : [])];
+const NAME = { fajr: 'Fajr', sunrise: 'Sunrise', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha', ishaBy: 'Isha by' };
 const FIVE = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
 const pair = (light, dark) => Color.dynamic(new Color(light), new Color(dark));
 const GROUND = pair('#ffffff', '#15181c'), INK = pair('#111827', '#efefef'), SOFT = pair('#5b6270', '#a9adb3'), GREEN = pair('#0f6b4f', '#63cba3');
@@ -14,7 +15,7 @@ function dayTimes(d) {
   const at = new adhan.Coordinates(SETUP.city.lat, SETUP.city.lon), p = adhan.CalculationMethod[SETUP.method]();
   p.madhab = SETUP.madhab; p.highLatitudeRule = adhan.HighLatitudeRule.recommended(at); p.polarCircleResolution = adhan.PolarCircleResolution.AqrabYaum;
   const x = new adhan.PrayerTimes(at, d, p);
-  for (const k in NAME) if (!isNaN(x[k])) t[k] = x[k];
+  for (const k in NAME) if (x[k] && !isNaN(x[k])) t[k] = x[k];
   return { d, t, tz: SETUP.city.tz };
 }
 const timeOf = (x, k) => x.t[k] || x.t[k + '_j'];
@@ -23,6 +24,20 @@ function upcoming() {
   const now = new Date(), out = [];
   for (let i = -1; i < 3; i++) { const x = dayTimes(dayOn(i)); if (x) for (const k of FIVE) { const at = timeOf(x, k); if (at && at > now) out.push({ k, at, x }); } }
   return out.sort((a, b) => a.at - b.at);
+}
+// Halfway between Maghrib and the next day's Fajr, to the minute.
+function addIshaBy(x) {
+  const next = dayTimes(new Date(x.d.getFullYear(), x.d.getMonth(), x.d.getDate() + 1)), a = timeOf(x, 'maghrib'), b = next && timeOf(next, 'fajr');
+  if (a && b) x.t.ishaBy = new Date(Math.floor((+a + +b) / 12e4) * 6e4);
+}
+// What is running out now, if its row was asked for: Fajr until sunrise, or Isha until halfway through the night.
+function ending() {
+  const now = new Date();
+  for (const i of [-1, 0]) {
+    const x = dayTimes(dayOn(i)); if (!x) continue; addIshaBy(x);
+    for (const [k, from] of [['sunrise', 'fajr'], ['ishaBy', 'isha']]) if (ROWS.includes(k) && x.t[k] > now && timeOf(x, from) <= now) return { k, at: x.t[k], x };
+  }
+  return null;
 }
 const source = x => x.mosque ? 'Mosque timetable' : SETUP.city.name + (Object.keys(SETUP.days).length ? ' (timetable ended)' : '');
 
@@ -37,16 +52,17 @@ function hero(box, next) {
   put(box, fmt(next.at, next.x.tz), 34, INK, true);
   countdown(box, next.at, 14, SOFT);
 }
-// The day of the next prayer. A time that has passed is grey, the next one is green and bold.
-function table(box, next, size, gap, large) {
-  const x = next.x, jamaah = large && FIVE.some(k => x.t[k] && x.t[k + '_j']), W = large ? 64 : 48;
+// One day. A time that has passed is grey, the row that matters now is green and bold.
+function table(box, main, size, gap, large) {
+  const x = main.x, jamaah = large && FIVE.some(k => x.t[k] && x.t[k + '_j']), W = large ? 64 : 48;
   const cell = (row, text, color, bold) => { const c = row.addStack(); c.size = new Size(W, 0); c.addSpacer(); put(c, text, size, color, bold); };
   const line = (name, a, b, color, bold) => { const row = box.addStack(); row.centerAlignContent(); put(row, name, size, color, bold); row.addSpacer(); cell(row, a, color, bold); if (jamaah) cell(row, b, color, bold); };
   if (jamaah) { line(' ', 'Begins', 'Jama’ah', SOFT); box.addSpacer(gap); }
-  (large ? Object.keys(NAME) : FIVE).forEach((k, i) => {
-    const at = timeOf(x, k), j = x.t[k] && x.t[k + '_j'], isNext = k === next.k;
+  if (SETUP.ishaBy) addIshaBy(x);
+  ROWS.forEach((k, i) => {
+    const at = timeOf(x, k), j = x.t[k] && x.t[k + '_j'], isNext = k === main.k;
     if (i) box.addSpacer(gap);
-    line(NAME[k], at ? fmt(at, x.tz) : '–', j ? fmt(j, x.tz) : '', isNext ? GREEN : k === 'sunrise' || at && at <= new Date() ? SOFT : INK, isNext);
+    line(NAME[k], at ? fmt(at, x.tz) : '–', j ? fmt(j, x.tz) : '', isNext ? GREEN : at && at <= new Date() ? SOFT : INK, isNext);
   });
 }
 
@@ -58,25 +74,28 @@ function build(family) {
     const t = put(w, 'Your timetable has ended. Add the new one on the web page.', 12, lock ? null : SOFT); t.lineLimit = 4;
     w.refreshAfterDate = new Date(Date.now() + 36e5); return w;
   }
-  // iOS decides when it really redraws. This asks for it just after the next prayer begins.
-  w.refreshAfterDate = new Date(+next.at + 3e4);
+  const end = ending(), then = end || after, main = end && end.k === 'ishaBy' ? end : next;   // tonight's rows stay until Isha has run out
+  // iOS decides when it really redraws. This asks for it just after the next change.
+  w.refreshAfterDate = new Date(Math.min(next.at, end ? end.at : next.at) + 3e4);
+  const line = then && `${end ? '' : 'Then '}${NAME[then.k]} ${fmt(then.at, then.x.tz)}`;
   const now = `${NAME[next.k]} ${fmt(next.at, next.x.tz)}`;
   if (family === 'accessoryInline') { put(w, now, 14); return w; }
   if (family === 'accessoryCircular') { w.addAccessoryWidgetBackground = true; for (const [s, z, b] of [[NAME[next.k], 12], [fmt(next.at, next.x.tz), 16, true]]) { const r = w.addStack(); r.addSpacer(); put(r, s, z, null, b); r.addSpacer(); } return w; }
-  if (family === 'accessoryRectangular') { put(w, now, 16, null, true); countdown(w, next.at, 13); if (after) put(w, `Then ${NAME[after.k]} ${fmt(after.at, after.x.tz)}`, 13); return w; }
+  if (family === 'accessoryRectangular') { put(w, now, 16, null, true); countdown(w, next.at, 13); if (line) put(w, line, 13); return w; }
   w.setPadding(16, 16, 16, 16);
   if (family === 'small') {
     hero(w, next); w.addSpacer();
-    if (after) { put(w, `Then ${NAME[after.k]} ${fmt(after.at, after.x.tz)}`, 13, INK); w.addSpacer(3); }
+    if (line) { put(w, line, 13, INK); w.addSpacer(3); }
     put(w, source(next.x), 12, SOFT); return w;
   }
   if (family === 'medium') {
+    const many = ROWS.length - 5; w.setPadding(12, 16, 12, 16);
     const row = w.addStack(), a = row.addStack(); a.layoutVertically(); hero(a, next); a.addSpacer(10); put(a, source(next.x), 12, SOFT); row.addSpacer();
-    const b = row.addStack(); b.layoutVertically(); b.size = new Size(140, 0); table(b, next, 14, 7, false); return w;
+    const b = row.addStack(); b.layoutVertically(); b.size = new Size(140, 0); table(b, main, [14, 13, 12][many], [7, 4, 2][many], false); return w;
   }
   hero(w, next); w.addSpacer();
-  put(w, next.x.d.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' }), 14, INK, true); w.addSpacer(2); put(w, source(next.x), 12, SOFT); w.addSpacer(8);
-  table(w, next, 15, 7, true);
+  put(w, main.x.d.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' }), 14, INK, true); w.addSpacer(2); put(w, source(main.x), 12, SOFT); w.addSpacer(8);
+  table(w, main, 15, ROWS.length > 6 ? 4 : 7, true);
   return w;
 }
 

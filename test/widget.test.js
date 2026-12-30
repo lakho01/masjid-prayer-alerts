@@ -25,11 +25,21 @@ async function run(setup, family, now) {
 (async () => {
   const day = { fajr: 393, fajr_j: 420, sunrise: 498, dhuhr: 732, dhuhr_j: 765, asr: 829, asr_j: 855, maghrib: 965, isha: 1040, isha_j: 1080 }, days = {};
   for (let d = 1; d <= 31; d++) days[20270100 + d] = day;
-  const city = { name: 'Karachi', lat: 24.8608, lon: 67.0104, tz: 'Asia/Karachi' }, base = { city, method: 'Karachi', madhab: 'hanafi', days: {} };
+  const city = { name: 'Karachi', lat: 24.8608, lon: 67.0104, tz: 'Asia/Karachi' }, base = { city, method: 'Karachi', madhab: 'hanafi', sunrise: true, ishaBy: true, days: {} };
   const mosque = { ...base, days }, noon = new Date(2027, 0, 10, 13, 0), families = ['small', 'medium', 'large', 'accessoryRectangular', 'accessoryCircular', 'accessoryInline'], html = [];
   for (const [name, s] of [['mosque', mosque], ['city', base]]) for (const f of families) { const w = await run(s, f, noon); assert(w.refreshAfterDate > noon); html.push(`<div class="${f}">${w.html()}</div>`); if (process.argv[3]) console.log(name, f, w.texts().join(' | ')); }
   let t = (await run(mosque, 'small', noon)).texts(); assert.deepStrictEqual([t[0], t[1], t.at(-1)], ['Asr prayer', '1:49', 'Mosque timetable']);
   t = (await run(mosque, 'small', new Date(2027, 0, 10, 23, 0))).texts(); assert.deepStrictEqual(t.slice(0, 2), ['Fajr prayer', '6:33']);
+  // Maghrib 16:05 to Fajr 06:33 is 14 h 28 min, so Isha is by 23:19.
+  assert.strictEqual(t[3], 'Isha by 11:19'); const night = new Date(2027, 0, 10, 23, 0), row = (t, k) => t[t.indexOf(k) + 1];
+  t = (await run(mosque, 'large', night)).texts(); assert(t.includes('Sunday, January 10') && row(t, 'Isha by') === '11:19');
+  t = (await run(mosque, 'large', new Date(2027, 0, 10, 23, 30))).texts(); assert(t.includes('Monday, January 11'));
+  assert.strictEqual((await run(mosque, 'small', night)).refreshAfterDate.getMinutes(), 19);
+  t = (await run(mosque, 'small', new Date(2027, 0, 10, 7, 0))).texts(); assert.strictEqual(t[3], 'Sunrise 8:18');
+  t = (await run({ ...mosque, sunrise: false, ishaBy: false }, 'large', noon)).texts(); assert(!t.includes('Sunrise') && !t.includes('Isha by'));
+  t = (await run({ ...mosque, sunrise: false, ishaBy: false }, 'small', night)).texts(); assert.strictEqual(t[3], 'Then Dhuhr 12:12');
+  const late = { ...mosque, days: Object.fromEntries(Object.entries(days).map(([k, v]) => [k, { ...v, maghrib: 1200, isha: 1290, fajr: 300 }])) };
+  t = (await run(late, 'large', new Date(2027, 0, 11, 0, 10))).texts(); assert(t.includes('Sunday, January 10') && row(t, 'Isha by') === '12:30');
   t = (await run(mosque, 'large', noon)).texts(); assert(t.includes('Jama’ah') && t.includes('2:15'));
   t = (await run(mosque, 'small', new Date(2027, 1, 2, 13))).texts(); assert.strictEqual(t.at(-1), 'Karachi (timetable ended)');
   t = (await run({ ...mosque, city: null }, 'small', new Date(2027, 2, 2))).texts(); assert.strictEqual(t[0], 'Prayer times');
