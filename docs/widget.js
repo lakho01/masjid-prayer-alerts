@@ -4,7 +4,7 @@ const ROWS = ['fajr', ...(SETUP.sunrise ? ['sunrise'] : []), 'dhuhr', 'asr', 'ma
 const NAME = { fajr: 'Fajr', sunrise: 'Sunrise', dhuhr: 'Dhuhr', asr: 'Asr', maghrib: 'Maghrib', isha: 'Isha', ishaBy: 'Isha by' };
 const FIVE = ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'];
 const pair = (light, dark) => Color.dynamic(new Color(light), new Color(dark));
-const GROUND = pair('#ffffff', '#15181c'), INK = pair('#111827', '#efefef'), SOFT = pair('#5b6270', '#a9adb3'), GREEN = pair('#0f6b4f', '#63cba3');
+const GROUND = pair('#ffffff', '#15181c'), INK = pair('#111827', '#efefef'), SOFT = pair('#5b6270', '#a9adb3'), GREEN = pair('#0f6b4f', '#63cba3'), LINE = pair('#d5d8de', '#474b52');
 const dayOn = n => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); };
 
 // One day: the mosque's times if its timetable has the day, otherwise the city's.
@@ -52,9 +52,23 @@ function put(box, text, size, color, bold) {
 function countdown(box, at, size, color) {
   const d = box.addDate(at); d.applyRelativeStyle(); d.font = Font.systemFont(size); if (color) d.textColor = color; d.lineLimit = 1; d.minimumScaleFactor = 0.7;
 }
-function hero(box, next) {
+function rule(box, height) { const l = box.addStack(); l.size = new Size(1, height); l.backgroundColor = LINE; }
+// Sunrise and "Isha by" as a symbol over its time, side by side. Only the ones that were asked for.
+function marks(box, x) {
+  addIshaBy(x);
+  const list = [['sunrise', 'sunrise', SETUP.sunrise], ['ishaBy', 'moon', SETUP.ishaBy]].filter(([k, , on]) => on && x.t[k]); if (!list.length) return false;
+  const row = box.addStack(); row.centerAlignContent();
+  list.forEach(([k, name], i) => {
+    if (i) { row.addSpacer(12); rule(row, 26); row.addSpacer(12); }
+    const c = row.addStack(); c.layoutVertically();
+    const top = c.addStack(); top.size = new Size(40, 16); top.addSpacer(); const symbol = SFSymbol.named(name); symbol.applyFont(Font.systemFont(14)); const img = top.addImage(symbol.image); img.imageSize = new Size(18, 16); img.tintColor = INK; top.addSpacer();
+    const low = c.addStack(); low.size = new Size(40, 0); low.addSpacer(); put(low, fmt(x.t[k], x.tz), 13, INK); low.addSpacer();
+  });
+  return true;
+}
+function hero(box, next, size = 34) {
   put(box, 'Next: ' + NAME[next.k], 14, SOFT);
-  put(box, fmt(next.at, next.x.tz), 34, INK, true);
+  put(box, fmt(next.at, next.x.tz), size, INK, true);
   countdown(box, next.at, 14, SOFT);
 }
 // One day. The prayer whose time it is now is green and bold, and times before it are grey.
@@ -64,7 +78,7 @@ function table(box, x, active, size, gap, large) {
   const line = (name, a, b, color, bold) => { const row = box.addStack(); row.centerAlignContent(); put(row, name, size, color, bold); row.addSpacer(); cell(row, a, color, bold); if (jamaah) cell(row, b, color, bold); };
   if (jamaah) { line(' ', 'Begins', 'Jama’ah', SOFT); box.addSpacer(gap); }
   if (SETUP.ishaBy) addIshaBy(x);
-  ROWS.forEach((k, i) => {
+  (large ? ROWS : FIVE).forEach((k, i) => {
     const at = timeOf(x, k), j = x.t[k] && x.t[k + '_j'], on = !!active && k === active.k;
     if (i) box.addSpacer(gap);
     line(NAME[k], at ? fmt(at, x.tz) : '–', j ? fmt(j, x.tz) : '', on ? GREEN : at && at <= new Date() ? SOFT : INK, on);
@@ -95,9 +109,12 @@ function build(family) {
     put(w, source(next.x), 12, SOFT); return w;
   }
   if (family === 'medium') {
-    const many = ROWS.length - 5; w.setPadding(12, 16, 12, 16);
-    const row = w.addStack(), a = row.addStack(); a.layoutVertically(); hero(a, next); a.addSpacer(10); put(a, source(next.x), 12, SOFT); row.addSpacer();
-    const b = row.addStack(); b.layoutVertically(); b.size = new Size(140, 0); table(b, x, active, [14, 13, 12][many], [7, 4, 2][many], false); return w;
+    w.setPadding(12, 16, 12, 16);
+    const extra = SETUP.sunrise || SETUP.ishaBy, row = w.addStack(), a = row.addStack(); row.centerAlignContent(); a.layoutVertically();
+    hero(a, next, extra ? 30 : 34); a.addSpacer(extra ? 4 : 10);
+    if (extra && marks(a, x)) a.addSpacer(4);
+    put(a, source(next.x), 12, SOFT); row.addSpacer(); rule(row, 110); row.addSpacer(16);
+    const b = row.addStack(); b.layoutVertically(); b.size = new Size(140, 0); table(b, x, active, 14, 7, false); return w;
   }
   hero(w, next); w.addSpacer();
   put(w, x.d.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' }), 14, INK, true); w.addSpacer(2); put(w, source(x), 12, SOFT); w.addSpacer(8);

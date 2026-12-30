@@ -7,18 +7,19 @@ class Stack {
   constructor(v) { this.v = v; this.kids = []; }
   addText(s) { assert.strictEqual(typeof s, 'string'); assert(!/undefined|Invalid|NaN/.test(s), s); const t = node('t', { s }); this.kids.push(t); return t; }
   addDate(at) { assert(at instanceof Date_ && !isNaN(at)); const t = node('t', { s: '1 hr, 56 min', at, applyRelativeStyle() { t.rel = true; } }); this.kids.push(t); return t; }
+  addImage(name) { const i = node('i', { name }); this.kids.push(i); return i; }
   addSpacer(n) { this.kids.push(node('s', { n })); }
   addStack() { const k = new Stack(false); this.kids.push(k); return k; }
   layoutVertically() { this.v = true; } centerAlignContent() {} setPadding() {}
-  html() { const z = this.size && this.size.w ? `width:${this.size.w}px;flex:none;` : ''; return `<div style="display:flex;flex-direction:${this.v ? 'column' : 'row'};${z}${this.v ? '' : 'align-items:center;'}${this.root ? 'height:100%' : ''}">` + this.kids.map(k => k instanceof Stack ? k.html() : k.tag === 's' ? `<i style="${k.n == null ? 'flex:1' : `flex:none;${this.v ? 'height' : 'width'}:${k.n}px`}"></i>` : `<span style="white-space:nowrap;color:${css(k.textColor)};font:${k.font.b ? 700 : 400} ${k.font.z}px/1.2 system-ui">${k.s}</span>`).join('') + '</div>'; }
-  texts(color) { return this.kids.flatMap(k => k instanceof Stack ? k.texts(color) : k.tag === 't' && (!color || k.textColor.light === color) ? [k.s] : []); }
+  html() { const z = (this.size && this.size.w ? `width:${this.size.w}px;flex:none;` : '') + (this.size && this.size.h ? `height:${this.size.h}px;` : '') + (this.backgroundColor && !this.root ? `background:${css(this.backgroundColor)};` : ''); return `<div style="display:flex;flex-direction:${this.v ? 'column' : 'row'};${z}${this.v ? '' : 'align-items:center;'}${this.root ? 'height:100%' : ''}">` + this.kids.map(k => k instanceof Stack ? k.html() : k.tag === 'i' ? `<svg width="18" height="16" viewBox="0 0 18 16" fill="none" stroke="${css(k.tintColor)}" style="stroke:${css(k.tintColor)}" stroke-width="1.3"><path d="${{ sunrise: 'M1 13h16M5 13a4 4 0 0 1 8 0M9 3v4M2 8l2 1M16 8l-2 1', moon: 'M12 11A6 6 0 0 1 8 2a6 6 0 1 0 7 8z' }[k.name]}"/></svg>` : k.tag === 's' ? `<i style="${k.n == null ? 'flex:1' : `flex:none;${this.v ? 'height' : 'width'}:${k.n}px`}"></i>` : `<span style="white-space:nowrap;color:${css(k.textColor)};font:${k.font.b ? 700 : 400} ${k.font.z}px/1.2 system-ui">${k.s}</span>`).join('') + '</div>'; }
+  texts(color) { return this.kids.flatMap(k => k instanceof Stack ? k.texts(color) : k.tag === 'i' ? (color ? [] : ['*' + k.name]) : k.tag === 't' && (!color || k.textColor.light === color) ? [k.s] : []); }
 }
 let Date_;
 async function run(setup, family, now) {
   class FakeDate extends Date { constructor(...a) { super(...(a.length ? a : [now])); } static now() { return +now; } }
   Date_ = Date; let made = null;
   class Color { constructor(hex) { this.hex = hex; } static dynamic(a, b) { return { light: a.hex, dark: b.hex }; } }
-  const ctx = { Date: FakeDate, Intl, Math, Color, Font: { systemFont: z => ({ z }), boldSystemFont: z => ({ z, b: 1 }) }, Size: class { constructor(w, h) { this.w = w; this.h = h; } }, ListWidget: class extends Stack { constructor() { super(true); this.root = true; } }, config: { widgetFamily: family, runsInApp: false }, Script: { setWidget: w => { made = w; }, complete() {} } };
+  const ctx = { SFSymbol: { named: n => { assert(['sunrise', 'moon'].includes(n)); return { image: n, applyFont() {} }; } }, Date: FakeDate, Intl, Math, Color, Font: { systemFont: z => ({ z }), boldSystemFont: z => ({ z, b: 1 }) }, Size: class { constructor(w, h) { this.w = w; this.h = h; } }, ListWidget: class extends Stack { constructor() { super(true); this.root = true; } }, config: { widgetFamily: family, runsInApp: false }, Script: { setWidget: w => { made = w; }, complete() {} } };
   const text = `const SETUP = ${JSON.stringify(setup)};\nconst adhan = (() => { const exports = {}, module = { exports };\n${lib}\nreturn exports; })();\n${src}`;
   await vm.runInNewContext(`(async () => {${text}\n})()`, ctx); assert(made); return made;
 }
@@ -37,6 +38,8 @@ async function run(setup, family, now) {
   // Green is the prayer whose time it is now, and nothing between sunrise and Dhuhr.
   const green = async (s, h, m) => (await run(s, 'medium', new Date(2027, 0, 10, h, m))).texts('#0f6b4f');
   for (const [h, m, want] of [[13, 0, ['Dhuhr', '12:12']], [13, 49, ['Asr', '1:49']], [7, 0, ['Fajr', '6:33']], [9, 0, []], [12, 11, []], [23, 45, ['Isha', '5:20']], [3, 0, ['Isha', '5:20']]]) for (const s of [mosque, { ...mosque, sunrise: false, ishaBy: false }]) assert.deepStrictEqual(await green(s, h, m), want, h + ':' + m);
+  // The medium size shows them as symbols, and only the ones that were asked for.
+  for (const [a, b] of [[true, true], [true, false], [false, true], [false, false]]) { const w = await run({ ...mosque, sunrise: a, ishaBy: b }, 'medium', noon); t = w.texts(); html.push(`<div class="medium">${w.html()}</div>`); assert.strictEqual(t.includes('*sunrise') && t.includes('8:18'), a); assert.strictEqual(t.includes('*moon') && t.includes('11:19'), b); assert(!t.includes('Sunrise') && !t.includes('Isha by')); }
   assert.strictEqual((await run({ ...mosque, sunrise: false }, 'medium', new Date(2027, 0, 10, 7, 0))).refreshAfterDate.getHours(), 8);
   assert.strictEqual((await run(mosque, 'small', night)).refreshAfterDate.getMinutes(), 19);
   t = (await run(mosque, 'small', new Date(2027, 0, 10, 7, 0))).texts(); assert.strictEqual(t[3], 'Sunrise 8:18');
