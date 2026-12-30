@@ -4,8 +4,10 @@
 set -euo pipefail
 cd "$(dirname "$0")"; export JAVA_TOOL_OPTIONS=; O=build; rm -rf $O; mkdir -p $O/gen $O/cls $O/assets/page
 cp -r ../docs/. $O/assets/page/; rm -f $O/assets/page/{widget.js,.nojekyll,icon-512.png,*.apk}
-aapt package -f -m -J $O/gen -M AndroidManifest.xml -S res -A $O/assets -I "$FRAMEWORK" -F $O/raw.apk
-javac -nowarn --release 8 -cp "$FRAMEWORK" -d $O/cls $O/gen/io/github/lakho01/prayertimes/R.java java/io/github/lakho01/prayertimes/*.java 2>&1 | grep -v 'warning' || true
+# TEST=1 adds a screen that shows every size, for emulator.sh.
+M=AndroidManifest.xml; EXTRA=; if [ -n "${TEST:-}" ]; then mkdir $O/m; sed 's#</application>#<activity android:name=".Gallery" android:exported="true"/></application>#' $M > $O/m/$M; M=$O/m/$M; EXTRA=test/Gallery.java; fi
+aapt package -f -m -J $O/gen -M $M -S res -A $O/assets -I "$FRAMEWORK" -F $O/raw.apk
+javac -nowarn --release 8 -cp "$FRAMEWORK" -d $O/cls $O/gen/io/github/lakho01/prayertimes/R.java java/io/github/lakho01/prayertimes/*.java $EXTRA 2>&1 | grep -v 'warning' || true
 dalvik-exchange --dex --min-sdk-version=26 --output=$O/classes.dex $O/cls
 (cd $O && aapt add raw.apk classes.dex >/dev/null)
 zipalign -f 4 $O/raw.apk $O/aligned.apk

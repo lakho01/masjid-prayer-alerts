@@ -14,7 +14,7 @@ jobs:
           sudo apt-get update -qq; sudo apt-get install -y -qq aapt apksigner zipalign dalvik-exchange >/dev/null
           curl -sfo /tmp/fw.jar https://repo1.maven.org/maven2/org/robolectric/android-all/13-robolectric-9030017/android-all-13-robolectric-9030017.jar
           keytool -genkeypair -keystore /tmp/k -storepass testtest -alias a -keyalg RSA -validity 99 -dname CN=t
-          FRAMEWORK=/tmp/fw.jar KEYSTORE=/tmp/k KEYSTORE_PASS=testtest android/build.sh
+          FRAMEWORK=/tmp/fw.jar KEYSTORE=/tmp/k KEYSTORE_PASS=testtest TEST=1 android/build.sh
       - uses: reactivecircus/android-emulator-runner@v2
         with: { api-level: "${{ matrix.api }}", target: google_apis, arch: x86_64, profile: pixel_6, disable-animations: true, script: "bash android/test/emulator.sh || true" }
       - run: |
