@@ -14,13 +14,14 @@ adb push test/pdf/two-months.pdf /sdcard/Download/timetable.pdf >/dev/null
 adb shell input swipe 500 1900 500 300 150; sleep 1; adb shell input swipe 500 1900 500 300 150; sleep 2; shot app-lower
 for i in 1 2 3; do adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml | grep -q "Add the widget" && break; adb shell input swipe 500 1700 500 900 200; sleep 1; done
 tap "Isha by.*"; tap "Add the widget"; shot pin
-tap "Add automatically|Add to home screen|Add" ; sleep 2; adb shell input keyevent HOME; sleep 4; shot home
+tap "Add automatically|Add to home screen|Add" ; shot added; adb shell input keyevent HOME; sleep 4; shot home
 adb shell dumpsys alarm | grep -A6 "$P" | head -30 > shots/alarm.txt
-adb shell input swipe 900 1500 150 1500 200; sleep 1; shot home-page2; adb shell input swipe 150 1500 900 1500 200
-adb shell am start -W -n $P/.Gallery; sleep 2; shot sizes; adb shell am start -W -S -n $P/.Gallery --ei page 1; sleep 2; shot sizes-large; adb shell input keyevent HOME; sleep 2
+adb shell input swipe 1000 1300 100 1300 80; sleep 2; shot home-page2; adb shell input swipe 150 1500 900 1500 200
+adb shell am start -W -n $P/.Gallery; sleep 5; shot sizes; adb shell am start -W -S -n $P/.Gallery --ei page 1; sleep 2; shot sizes-large; adb shell input keyevent HOME; sleep 2
 adb shell cmd uimode night yes; sleep 4; shot home-dark
 # At the moment that Asr begins the widget should move on by itself.
 adb shell date 123016162026.55; sleep 3; shot before-asr; sleep 12; shot after-asr
 adb shell date 123022002026.00; sleep 5; shot isha
+adb shell dumpsys appwidget | grep -B2 -A12 "$P" > shots/appwidget.txt
 adb logcat -d | grep -iE "AndroidRuntime|$P|appwidget|chromium" | tail -80 > shots/logcat.txt
 adb shell getprop ro.build.version.release > shots/version.txt

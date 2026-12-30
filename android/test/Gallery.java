@@ -21,7 +21,7 @@ public final class Gallery extends Activity {
         int page = getIntent().getIntExtra("page", 0);
         try {
             Times mosque = new Times("{\"city\":" + city + rest + "{" + days + "}}", ZoneId.systemDefault()), none = new Times("{\"city\":null" + rest + "{" + days + "}}", ZoneId.systemDefault());
-            if (page == 0) { add(list, mosque, 21, 0, 110, 100); add(list, mosque, 21, 1, 270, 110); add(list, mosque, 21, 3, 320, 170); add(list, mosque, 13, 0, 150, 150); add(list, none, 24 * 40, 1, 270, 110); }
+            if (page == 0) { add(list, mosque, 21, 4, 110, 100); add(list, mosque, 21, 5, 250, 100); add(list, mosque, 21, 1, 290, 140); add(list, mosque, 21, 3, 320, 170); add(list, mosque, 13, 0, 140, 140); add(list, none, 24 * 40, 1, 270, 110); }
             else { add(list, mosque, 21, 2, 270, 300); add(list, mosque, 23, 2, 340, 400); }
         } catch (Exception e) { throw new RuntimeException(e); }
         setContentView(list);
