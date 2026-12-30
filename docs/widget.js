@@ -60,9 +60,10 @@ function marks(box, x) {
   const row = box.addStack(); row.centerAlignContent();
   list.forEach(([k, name], i) => {
     if (i) { row.addSpacer(12); rule(row, 26); row.addSpacer(12); }
-    const c = row.addStack(); c.layoutVertically();
-    const top = c.addStack(); top.size = new Size(40, 16); top.addSpacer(); const symbol = SFSymbol.named(name); symbol.applyFont(Font.systemFont(14)); const img = top.addImage(symbol.image); img.imageSize = new Size(18, 16); img.tintColor = INK; top.addSpacer();
-    const low = c.addStack(); low.size = new Size(40, 0); low.addSpacer(); put(low, fmt(x.t[k], x.tz), 13, INK); low.addSpacer();
+    // No fixed width and no spacers here: iOS keeps room for each spacer, which cut "23:54" short.
+    const c = row.addStack(); c.layoutVertically(); c.centerAlignContent();
+    const symbol = SFSymbol.named(name); symbol.applyFont(Font.systemFont(14)); const img = c.addImage(symbol.image); img.imageSize = new Size(18, 16); img.tintColor = INK;
+    put(c, fmt(x.t[k], x.tz), 13, INK).minimumScaleFactor = 1;
   });
   return true;
 }
@@ -73,7 +74,7 @@ function hero(box, next, size = 34) {
 }
 // One day. The prayer whose time it is now is green and bold, and times before it are grey.
 function table(box, x, active, size, gap, large) {
-  const jamaah = large && FIVE.some(k => x.t[k] && x.t[k + '_j']), W = large ? 64 : 48;
+  const jamaah = large && FIVE.some(k => x.t[k] && x.t[k + '_j']), W = large ? 72 : 56;
   const cell = (row, text, color, bold) => { const c = row.addStack(); c.size = new Size(W, 0); c.addSpacer(); put(c, text, size, color, bold); };
   const line = (name, a, b, color, bold) => { const row = box.addStack(); row.centerAlignContent(); put(row, name, size, color, bold); row.addSpacer(); cell(row, a, color, bold); if (jamaah) cell(row, b, color, bold); };
   if (jamaah) { line(' ', 'Begins', 'Jama’ah', SOFT); box.addSpacer(gap); }
