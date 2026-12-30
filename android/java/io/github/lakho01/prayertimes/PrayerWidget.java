@@ -15,6 +15,7 @@ import android.text.SpannableString;
 import android.text.format.DateFormat;
 import android.text.style.StyleSpan;
 import android.util.SizeF;
+import android.util.TypedValue;
 import android.view.View;
 import android.widget.RemoteViews;
 import java.time.Instant;
@@ -27,7 +28,7 @@ import java.util.Map;
 /** The Home Screen widget. The app hands it the setup, and it works everything else out on the phone. */
 public final class PrayerWidget extends AppWidgetProvider {
     static final String REFRESH = "io.github.lakho01.prayertimes.REFRESH";
-    private static final int SMALL = 0, MEDIUM = 1, LARGE = 2;
+    private static final int SMALL = 0, MEDIUM = 1, LARGE = 2, ROOMY = 3, TINY = 4, LOW = 5, TIGHT = 6;   // roomy: medium with larger text. tiny: a small one with less in it. tight and low: medium ones
 
     @Override public void onReceive(Context context, Intent intent) {
         // A tick of our own alarm, a new clock or zone, another language, or an update of the app.
@@ -68,17 +69,22 @@ public final class PrayerWidget extends AppWidgetProvider {
     static RemoteViews sized(Context context, Times times, Times.Now n, long now, Bundle options) {
         if (Build.VERSION.SDK_INT >= 31) {   // the launcher picks the largest one that fits, also while the widget is being resized
             Map<SizeF, RemoteViews> sizes = new HashMap<SizeF, RemoteViews>();
-            sizes.put(new SizeF(110, 100), build(context, times, n, now, SMALL));
-            sizes.put(new SizeF(270, 100), build(context, times, n, now, MEDIUM));
+            sizes.put(new SizeF(110, 100), build(context, times, n, now, TINY));
+            sizes.put(new SizeF(150, 140), build(context, times, n, now, SMALL));
+            sizes.put(new SizeF(250, 100), build(context, times, n, now, LOW));
+            sizes.put(new SizeF(290, 140), build(context, times, n, now, TIGHT));
+            sizes.put(new SizeF(290, 158), build(context, times, n, now, MEDIUM));
+            sizes.put(new SizeF(320, 170), build(context, times, n, now, ROOMY));
             sizes.put(new SizeF(270, 300), build(context, times, n, now, LARGE));
             return new RemoteViews(sizes);
         }
         int width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 300), height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 140);
-        return build(context, times, n, now, width < 270 ? SMALL : height < 300 ? MEDIUM : LARGE);
+        boolean narrow = width < 250;
+        return build(context, times, n, now, narrow ? (width < 150 || height < 140 ? TINY : SMALL) : width < 290 || height < 140 ? LOW : height >= 300 ? LARGE : width >= 320 && height >= 170 ? ROOMY : height >= 158 ? MEDIUM : TIGHT);
     }
 
-    private static RemoteViews build(Context c, Times times, Times.Now n, long now, int size) {
-        RemoteViews v;
+    static RemoteViews build(Context c, Times times, Times.Now n, long now, int size) {
+        RemoteViews v; boolean roomy = size == ROOMY, tiny = size == TINY, low = size == LOW, tight = size == TIGHT; if (roomy || low || tight) size = MEDIUM; if (tiny) size = SMALL;
         if (n == null || n.next == null) {
             v = new RemoteViews(c.getPackageName(), R.layout.empty);
             v.setTextViewText(R.id.message, c.getString(n == null ? R.string.set_up : R.string.ended));
@@ -95,7 +101,7 @@ public final class PrayerWidget extends AppWidgetProvider {
                 v.setTextViewText(R.id.then, then == null ? "" : (n.ending != null ? "" : "Then ") + Times.NAME[then.k] + " " + clock(c, then.at, then.day.zone));
             }
             if (size == MEDIUM) {
-                boolean rise = times.sunrise && n.day.begins[Times.SUNRISE] != 0, by = times.ishaBy && n.day.begins[Times.ISHA_BY] != 0;
+                boolean rise = !low && times.sunrise && n.day.begins[Times.SUNRISE] != 0, by = !low && times.ishaBy && n.day.begins[Times.ISHA_BY] != 0;
                 v.setViewVisibility(R.id.marks, rise || by ? View.VISIBLE : View.GONE);
                 v.setViewVisibility(R.id.sunrise, rise ? View.VISIBLE : View.GONE);
                 v.setViewVisibility(R.id.between, rise && by ? View.VISIBLE : View.GONE);
@@ -104,27 +110,34 @@ public final class PrayerWidget extends AppWidgetProvider {
                 if (by) v.setTextViewText(R.id.isha_by_time, clock(c, n.day.begins[Times.ISHA_BY], n.day.zone));
             }
             if (size == LARGE) v.setTextViewText(R.id.date, n.day.date.format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(Locale.getDefault(), "EEEEdMMMM"), Locale.getDefault())));
-            table(c, v, times, n, now, size == LARGE);
+            table(c, v, times, n, now, size == LARGE, roomy ? 17 : low ? 13 : 14);
+            if (tiny || low) v.setTextViewTextSize(R.id.time, TypedValue.COMPLEX_UNIT_DIP, 28);
+            if (tiny || low || tight) v.setViewVisibility(R.id.source, View.GONE);
+            if (tiny) v.setViewVisibility(R.id.then, View.GONE);
+            if (roomy) {
+                int[] ids = {R.id.next, R.id.time, R.id.countdown, R.id.sunrise_time, R.id.isha_by_time, R.id.source}, dp = {17, 40, 17, 15, 15, 14};
+                for (int i = 0; i < ids.length; i++) v.setTextViewTextSize(ids[i], TypedValue.COMPLEX_UNIT_DIP, dp[i]);
+            }
         }
         v.setOnClickPendingIntent(android.R.id.background, PendingIntent.getActivity(c, 1, new Intent(c, MainActivity.class), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
         return v;
     }
 
     /** One day. The active prayer is green and bold, and times before it are grey. */
-    private static void table(Context c, RemoteViews v, Times times, Times.Now n, long now, boolean large) {
+    private static void table(Context c, RemoteViews v, Times times, Times.Now n, long now, boolean large, int dp) {
         if (v.getLayoutId() == R.layout.small) return;
         boolean jamaah = large && n.day.hasJamaah();
         v.removeAllViews(R.id.table);
-        if (jamaah) v.addView(R.id.table, row(c, "", c.getString(R.string.begins), c.getString(R.string.jamaah), R.color.soft, false));
+        if (jamaah) v.addView(R.id.table, row(c, dp, "", c.getString(R.string.begins), c.getString(R.string.jamaah), R.color.soft, false));
         for (int k = 0; k < 7; k++) {
             if (k == Times.SUNRISE && !(large && times.sunrise) || k == Times.ISHA_BY && !(large && times.ishaBy)) continue;
             long at = n.day.at(k), j = n.day.begins[k] != 0 ? n.day.jamaah[k] : 0;
             boolean on = n.active != null && n.active.k == k;
-            v.addView(R.id.table, row(c, Times.NAME[k], at == 0 ? "–" : clock(c, at, n.day.zone), !jamaah ? null : j == 0 ? "" : clock(c, j, n.day.zone), on ? R.color.active : at != 0 && at <= now ? R.color.soft : R.color.ink, on));
+            v.addView(R.id.table, row(c, dp, Times.NAME[k], at == 0 ? "–" : clock(c, at, n.day.zone), !jamaah ? null : j == 0 ? "" : clock(c, j, n.day.zone), on ? R.color.active : at != 0 && at <= now ? R.color.soft : R.color.ink, on));
         }
     }
 
-    private static RemoteViews row(Context c, String name, String begins, String jamaah, int color, boolean bold) {
+    private static RemoteViews row(Context c, int dp, String name, String begins, String jamaah, int color, boolean bold) {
         RemoteViews r = new RemoteViews(c.getPackageName(), R.layout.row);
         int[] ids = {R.id.name, R.id.begins, R.id.jamaah}; String[] texts = {name, begins, jamaah};
         for (int i = 0; i < 3; i++) {
@@ -132,6 +145,7 @@ public final class PrayerWidget extends AppWidgetProvider {
             SpannableString s = new SpannableString(texts[i]);
             if (bold) s.setSpan(new StyleSpan(Typeface.BOLD), 0, s.length(), 0);
             r.setTextViewText(ids[i], s);
+            r.setTextViewTextSize(ids[i], TypedValue.COMPLEX_UNIT_DIP, dp);
             if (Build.VERSION.SDK_INT >= 31) r.setColor(ids[i], "setTextColor", color);   // follows dark mode without a redraw
             else r.setTextColor(ids[i], c.getColor(color));
         }
