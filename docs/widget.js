@@ -60,10 +60,12 @@ function marks(box, x) {
   const row = box.addStack(); row.centerAlignContent();
   list.forEach(([k, name], i) => {
     if (i) { row.addSpacer(12); rule(row, 26); row.addSpacer(12); }
-    // No fixed width and no spacers here: iOS keeps room for each spacer, which cut "23:54" short.
-    const c = row.addStack(); c.layoutVertically(); c.centerAlignContent();
-    const symbol = SFSymbol.named(name); symbol.applyFont(Font.systemFont(14)); const img = c.addImage(symbol.image); img.imageSize = new Size(18, 16); img.tintColor = INK;
-    put(c, fmt(x.t[k], x.tz), 13, INK).minimumScaleFactor = 1;
+    // Scriptable lines a vertical stack up on the left, so half the difference in width goes before the symbol.
+    // No flexible spacers here: iOS keeps room for each one, which cut "23:54" short.
+    const c = row.addStack(), text = fmt(x.t[k], x.tz); c.layoutVertically();
+    const wide = [...text].reduce((n, ch) => n + (ch === '1' ? 6 : /\d/.test(ch) ? 8 : 3.6), 0), top = c.addStack(); top.addSpacer(Math.max(0, (wide - 18) / 2));
+    const symbol = SFSymbol.named(name); symbol.applyFont(Font.systemFont(14)); const img = top.addImage(symbol.image); img.imageSize = new Size(18, 16); img.tintColor = INK;
+    put(c, text, 13, INK).minimumScaleFactor = 1;
   });
   return true;
 }
