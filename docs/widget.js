@@ -103,8 +103,25 @@ function build(family) {
   const line = then && `${end ? '' : 'Then '}${NAME[then.k]} ${fmt(then.at, then.x.tz)}`;
   const now = `${NAME[next.k]} ${fmt(next.at, next.x.tz)}`;
   if (family === 'accessoryInline') { put(w, now, 14); return w; }
-  if (family === 'accessoryCircular') { w.addAccessoryWidgetBackground = true; for (const [s, z, b] of [[NAME[next.k], 12], [fmt(next.at, next.x.tz), 16, true]]) { const r = w.addStack(); r.addSpacer(); put(r, s, z, null, b); r.addSpacer(); } return w; }
-  if (family === 'accessoryRectangular') { put(w, now, 16, null, true); countdown(w, next.at, 13); if (line) put(w, line, 13); return w; }
+  // At night, with Fajr next, the Lock Screen also shows when the sun rises, for setting an alarm.
+  const dawn = SETUP.sunrise && next.k === 'fajr' && next.x.t.sunrise;
+  const sign = (row, name, at, x, size) => {   // white, because the Lock Screen draws dark symbols faintly
+    const symbol = SFSymbol.named(name); symbol.applyFont(Font.systemFont(size)); const img = row.addImage(symbol.image); img.imageSize = new Size(size + 2, size); img.tintColor = new Color('#ffffff');
+    row.addSpacer(2); put(row, fmt(at, x.tz), size);
+  };
+  if (family === 'accessoryCircular') {
+    w.addAccessoryWidgetBackground = true;
+    const middle = fill => { const r = w.addStack(); r.centerAlignContent(); r.addSpacer(); fill(r); r.addSpacer(); };
+    middle(r => put(r, NAME[next.k], dawn ? 11 : 12)); middle(r => put(r, fmt(next.at, next.x.tz), dawn ? 15 : 16, null, true));
+    if (dawn) middle(r => sign(r, 'sunrise.fill', dawn, next.x, fmt(dawn, next.x.tz).length > 4 ? 9.5 : 11));   // 07:16 must stay inside the circle
+    return w;
+  }
+  if (family === 'accessoryRectangular') {
+    put(w, now, 16, null, true); countdown(w, next.at, 13);
+    if (dawn) { const r = w.addStack(); r.centerAlignContent(); sign(r, 'sunrise.fill', dawn, next.x, 13); if (end && end.k === 'ishaBy') { r.addSpacer(12); sign(r, 'moon.fill', end.at, end.x, 13); } }
+    else if (line) put(w, line, 13);
+    return w;
+  }
   w.setPadding(16, 16, 16, 16);
   if (family === 'small') {
     hero(w, next); w.addSpacer();
