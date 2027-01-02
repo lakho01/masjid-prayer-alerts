@@ -107,7 +107,7 @@ function build(family) {
   const dawn = SETUP.sunrise && next.k === 'fajr' && next.x.t.sunrise;
   const sign = (row, name, at, x, size) => {   // white, because the Lock Screen draws dark symbols faintly
     const symbol = SFSymbol.named(name); symbol.applyFont(Font.systemFont(size)); const img = row.addImage(symbol.image); img.imageSize = new Size(size + 2, size); img.tintColor = new Color('#ffffff');
-    row.addSpacer(2); put(row, fmt(at, x.tz), size);
+    row.addSpacer(3); put(row, fmt(at, x.tz), size);
   };
   if (family === 'accessoryCircular') {
     // Under Fajr, when the sun rises. Under Isha, the time to pray it by.
@@ -115,7 +115,7 @@ function build(family) {
     const until = dawn || (SETUP.ishaBy && next.k === 'isha' && next.x.t.ishaBy);
     const middle = fill => { const r = w.addStack(); r.centerAlignContent(); r.addSpacer(); fill(r); r.addSpacer(); };
     middle(r => put(r, NAME[next.k], until ? 11 : 12)); middle(r => put(r, fmt(next.at, next.x.tz), until ? 15 : 16, null, true));
-    if (until) middle(r => sign(r, dawn ? 'sunrise' : 'moon', until, next.x, fmt(until, next.x.tz).length > 4 ? 9.5 : 11));   // 23:54 must stay inside the circle
+    if (until) { w.addSpacer(1); middle(r => sign(r, dawn ? 'sunrise' : 'moon', until, next.x, 8)); }
     return w;
   }
   if (family === 'accessoryRectangular') {
