@@ -105,8 +105,8 @@ function build(family) {
   if (family === 'accessoryInline') { put(w, now, 14); return w; }
   // At night, with Fajr next, the Lock Screen also shows when the sun rises, for setting an alarm.
   const dawn = SETUP.sunrise && next.k === 'fajr' && next.x.t.sunrise;
-  const sign = (row, name, at, x, size) => {   // white, because the Lock Screen draws dark symbols faintly
-    const symbol = SFSymbol.named(name); symbol.applyFont(Font.systemFont(size)); const img = row.addImage(symbol.image); img.imageSize = new Size(size + 2, size); img.tintColor = new Color('#ffffff');
+  const sign = (row, name, at, x, size) => {   // about as tall as the digits, so both stand on one line. White, because the Lock Screen draws dark symbols faintly
+    const symbol = SFSymbol.named(name); symbol.applyFont(Font.systemFont(size)); const img = row.addImage(symbol.image); img.imageSize = new Size(size * 1.15, size * 0.87); img.tintColor = new Color('#ffffff');
     row.addSpacer(3); put(row, fmt(at, x.tz), size);
   };
   if (family === 'accessoryCircular') {
@@ -114,8 +114,8 @@ function build(family) {
     w.addAccessoryWidgetBackground = true; if (SETUP.ishaBy && next.k === 'isha') addIshaBy(next.x);
     const top = end && end.k === 'sunrise' ? end : next, until = dawn || (SETUP.ishaBy && next.k === 'isha' && next.x.t.ishaBy);
     const middle = fill => { const r = w.addStack(); r.centerAlignContent(); r.addSpacer(); fill(r); r.addSpacer(); };
-    middle(r => put(r, NAME[top.k], until ? 11 : 12)); middle(r => put(r, fmt(top.at, top.x.tz), until ? 15 : 16, null, true));
-    if (until) { w.addSpacer(1); middle(r => sign(r, dawn ? 'sunrise' : 'moon', until, next.x, 6.5)); }
+    middle(r => put(r, NAME[top.k], 11)); middle(r => put(r, fmt(top.at, top.x.tz), until ? 14 : 15, null, true));
+    if (until) { w.addSpacer(1); middle(r => sign(r, dawn ? 'sunrise' : 'moon', until, next.x, 7.5)); }
     return w;
   }
   if (family === 'accessoryRectangular') {
