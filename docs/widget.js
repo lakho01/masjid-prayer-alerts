@@ -110,15 +110,17 @@ function build(family) {
     row.addSpacer(2); put(row, fmt(at, x.tz), size);
   };
   if (family === 'accessoryCircular') {
-    w.addAccessoryWidgetBackground = true;
+    // Under Fajr, when the sun rises. Under Isha, the time to pray it by.
+    w.addAccessoryWidgetBackground = true; if (SETUP.ishaBy && next.k === 'isha') addIshaBy(next.x);
+    const until = dawn || (SETUP.ishaBy && next.k === 'isha' && next.x.t.ishaBy);
     const middle = fill => { const r = w.addStack(); r.centerAlignContent(); r.addSpacer(); fill(r); r.addSpacer(); };
-    middle(r => put(r, NAME[next.k], dawn ? 11 : 12)); middle(r => put(r, fmt(next.at, next.x.tz), dawn ? 15 : 16, null, true));
-    if (dawn) middle(r => sign(r, 'sunrise.fill', dawn, next.x, fmt(dawn, next.x.tz).length > 4 ? 9.5 : 11));   // 07:16 must stay inside the circle
+    middle(r => put(r, NAME[next.k], until ? 11 : 12)); middle(r => put(r, fmt(next.at, next.x.tz), until ? 15 : 16, null, true));
+    if (until) middle(r => sign(r, dawn ? 'sunrise' : 'moon', until, next.x, fmt(until, next.x.tz).length > 4 ? 9.5 : 11));   // 23:54 must stay inside the circle
     return w;
   }
   if (family === 'accessoryRectangular') {
     put(w, now, 16, null, true); countdown(w, next.at, 13);
-    if (dawn) { const r = w.addStack(); r.centerAlignContent(); sign(r, 'sunrise.fill', dawn, next.x, 13); if (end && end.k === 'ishaBy') { r.addSpacer(12); sign(r, 'moon.fill', end.at, end.x, 13); } }
+    if (dawn) { const r = w.addStack(); r.centerAlignContent(); sign(r, 'sunrise', dawn, next.x, 13); if (end && end.k === 'ishaBy') { r.addSpacer(12); sign(r, 'moon', end.at, end.x, 13); } }
     else if (line) put(w, line, 13);
     return w;
   }
